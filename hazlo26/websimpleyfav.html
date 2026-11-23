@@ -885,6 +885,61 @@
         }
         .casilla img.corte-oval { border-radius: 50%; border: 2px solid var(--accent-hover); padding: 1px; background: #FFFFFF; box-shadow: inset 0 0 4px rgba(0,0,0,0.15); }
 
+        /* PATRONES Y ESTILOS PARA CASILLAS VACÍAS (TABLAS CRUZADAS) */
+        .casilla-vacia {
+            background-color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+        }
+        .casilla-vacia .img-fondo-vacia {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            transform: scale(var(--casilla-zoom, 1));
+        }
+
+        .pattern-neon-grid {
+            background: #0d0221 !important;
+            background-image: 
+                linear-gradient(rgba(255, 0, 127, 0.6) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.6) 1px, transparent 1px) !important;
+            background-size: 14px 14px !important;
+            box-shadow: inset 0 0 10px rgba(255, 0, 127, 0.5) !important;
+        }
+        .pattern-neon-rosa {
+            background: #1a001a !important;
+            background-image: 
+                radial-gradient(#ff007f 20%, transparent 20%),
+                radial-gradient(#ff66cc 20%, transparent 20%) !important;
+            background-size: 16px 16px !important;
+            background-position: 0 0, 8px 8px !important;
+            box-shadow: inset 0 0 10px rgba(255, 105, 180, 0.6) !important;
+        }
+        .pattern-neon-azul {
+            background: #001021 !important;
+            background-image: repeating-linear-gradient(45deg, rgba(0, 243, 255, 0.3) 0px, rgba(0, 243, 255, 0.3) 2px, transparent 2px, transparent 8px) !important;
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.5) !important;
+        }
+        .pattern-neon-violeta {
+            background: #120024 !important;
+            background-image: radial-gradient(circle, #b19cd9 12%, transparent 13%), radial-gradient(circle, #ff00ff 12%, transparent 13%) !important;
+            background-size: 14px 14px !important;
+            background-position: 0 0, 7px 7px !important;
+            box-shadow: inset 0 0 10px rgba(177, 156, 217, 0.6) !important;
+        }
+        .pattern-neon-sunset {
+            background: linear-gradient(135deg, #ff007f 0%, #7928ca 50%, #4338ca 100%) !important;
+        }
+        .pattern-trama-carbon {
+            background: #181818 !important;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.15) 15%, transparent 16%),
+                radial-gradient(rgba(255, 255, 255, 0.08) 15%, transparent 16%) !important;
+            background-size: 8px 8px !important;
+            background-position: 0 0, 4px 4px !important;
+        }
+
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); display: none; justify-content: center; align-items: center; z-index: 100; }
         .modal-overlay.open { display: flex; }
         .modal-content { background: white; border-radius: 12px; padding: 16px; width: 90%; max-width: 650px; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 12px; }
@@ -895,6 +950,12 @@
         .audit-table { width: 100%; border-collapse: collapse; font-size: 11px; }
         .audit-table th, .audit-table td { border: 1px solid var(--border-color); padding: 6px; text-align: center; }
         .audit-table th { background: var(--bg-card); color: var(--accent-hover); }
+        .validador14-tabs { display:flex; gap:8px; flex-wrap:wrap; border-bottom:2px solid var(--border-color); padding-bottom:8px; }
+        .validador14-tab { border:1.5px solid var(--border-color); background:var(--bg-card); color:var(--text-main); border-radius:20px; padding:7px 13px; font-size:11px; font-weight:800; cursor:pointer; }
+        .validador14-tab.active { background:linear-gradient(135deg,#28a745,#218838); color:#fff; border-color:#218838; }
+        .validador14-perfect { background:#e8f8ed; border:2px solid #28a745; color:#176b2c; border-radius:10px; padding:12px; text-align:center; font-weight:900; letter-spacing:.5px; margin:2px 0 10px; }
+        .validador14-error { background:#fff0f0; border:2px solid #dc3545; color:#9b1c25; border-radius:10px; padding:10px; font-weight:800; margin:2px 0 10px; }
+        .validador14-scroll { max-height:55vh; overflow:auto; }
 
         @page { margin: 0 !important; size: portrait; }
         @media print {
@@ -1005,6 +1066,7 @@
                     <select id="presetModo" onchange="cambiarModoPreset()">
                         <option value="3x3_6">3x3 | 6 Tablas (54 Imágenes - 1 Baraja) 🌟</option>
                         <option value="4x4_4" selected>4x4 | 4 Tablas (2 Barajas)</option>
+                        <option value="lote_14_hojas_56_dobles">🃏 14 Hojas | 56 Tablas 4x4 — 54 Dobles Fijas + 2 Recicladas</option>
                         <option value="4x4_8_2banner">4 Tablas 2 Banners (4 Arriba / 4 Abajo)</option>
                         <option value="4x4_8_2b_3fav">4x4 | 8 Tablas (4 Arriba / 4 Abajo) - 3 Preferidas</option>
                         <option value="4x4_10_2b_4fav">4x4 | 10 Tablas (5 Arriba / 5 Abajo) - 4 Preferidas</option>
@@ -1030,8 +1092,56 @@
                         <option value="4x4_12_poster_2x2">4x4 | 12 Tablas + Gran Póster 2x2 (Tabloide Vertical 🌟)</option>
                         <option value="4x4_4_dobles_custom">4x4 | 4 Tablas - Dobles Personalizados por Tabla 🎯</option>
                         <option value="4x4_4_centro_compartido">4x4 | 4 Tablas Bloque (Centro Compartido 👑)</option>
+                        <optgroup label="❌ Tablas Cruzadas (8 casillas activas)">
+                            <option value="cruzada_8">❌ Cruzada | 8 Tablas (4x2)</option>
+                            <option value="cruzada_10">❌ Cruzada | 10 Tablas (5x2)</option>
+                            <option value="cruzada_12">❌ Cruzada | 12 Tablas (4x3)</option>
+                            <option value="cruzada_16">❌ Cruzada | 16 Tablas (4x4)</option>
+                            <option value="cruzada_20">❌ Cruzada | 20 Tablas (5x4)</option>
+                            <option value="cruzada_24">❌ Cruzada | 24 Tablas (6x4)</option>
+                            <option value="cruzada_30">❌ Cruzada | 30 Tablas (6x5)</option>
+                        </optgroup>
+                        <optgroup label="🔀 Normal arriba + Cruzada abajo (sin favoritas)">
+                            <option value="pareado_4">🔀 4 Normales + las mismas 4 Cruzadas</option>
+                            <option value="pareado_8">🔀 8 Normales + las mismas 8 Cruzadas</option>
+                            <option value="pareado_10">🔀 10 Normales + las mismas 10 Cruzadas</option>
+                        </optgroup>
                         <option value="llaveros">🔑 Llaveros (Llenado Máximo y Tablas Distintas)</option>
                     </select>
+                </div>
+
+                <!-- CONFIGURACIÓN DE TABLAS CRUZADAS -->
+                <div id="rowCruzadasConfig" style="display: none; flex-direction: column; gap: 6px; background: #FFF0F5; padding: 6px 8px; border-radius: 8px; border: 1.5px dashed var(--accent);">
+                    <div style="font-size: 10px; font-weight: 800; color: var(--accent-hover); border-bottom: 1px dashed var(--accent); padding-bottom: 2px;">
+                        ❌ Configuración de Cruzada (8 Casillas por Tabla)
+                    </div>
+                    <div class="form-row">
+                        <label>Estilo de Cruz:</label>
+                        <select id="patronCruzadaForma" onchange="ejecutarGeneracionTablas()">
+                            <option value="X" selected>Cruz Diagonal (X - 8 Cartas)</option>
+                            <option value="plus">Cruz Central (+ - 8 Cartas)</option>
+                            <option value="plus_center">Cruz Interna (+ - 8 Cartas)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Diseño Fondo Blancos:</label>
+                        <select id="tipoFondoCruzada" onchange="alCambiarFondoCruzada()">
+                            <option value="blanco" selected>⚪ Blanco / Transparente</option>
+                            <option value="imagen_custom">🖼️ Subir Imagen de Fondo Custom</option>
+                            <option value="pattern-neon-grid">⚡ Neón Grid Ciberpunk</option>
+                            <option value="pattern-neon-rosa">💖 Neón Rosa Malla</option>
+                            <option value="pattern-neon-azul">💙 Neón Azul Rayos</option>
+                            <option value="pattern-neon-violeta">💜 Neón Violeta Estrellas</option>
+                            <option value="pattern-neon-sunset">🌅 Neón Sunset Degradado</option>
+                            <option value="pattern-trama-carbon">🖤 Trama Carbón Tech</option>
+                        </select>
+                    </div>
+
+                    <div id="rowUploadFondoCruzadas" class="form-row" style="display: none;">
+                        <label>Imagen Fondo Blancos:</label>
+                        <input type="file" id="uploadFondoCruzadas" accept="image/*" onchange="cargarImagenFondoCruzadas(this)">
+                    </div>
                 </div>
 
                 <!-- CONFIGURACIÓN DE BANNER NEGOCIO EN TABLA 1 -->
@@ -1084,7 +1194,7 @@
                 </div>
 
                 <!-- CONFIGURACIÓN DE CENTRO COMPARTIDO VISUAL -->
-                <div id="rowCentroCompartidoConfig" style="display: none; flex-direction: column; gap: 6px; background: #FFF0F5; padding: 6px 8px; border-radius: 8px; border: 1.5px dashed var(--accent);">
+                <div id="r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8" style="display: none; flex-direction: column; gap: 6px; background: #FFF0F5; padding: 6px 8px; border-radius: 8px; border: 1.5px dashed var(--accent);">
                     <div class="form-row">
                         <label style="color: var(--accent-hover); font-weight: 800;">👑 Carta Centro Compartido:</label>
                         <select id="modoCentroCompartido" onchange="alCambiarModoCentroCompartido()" style="width: 150px;">
@@ -1481,6 +1591,7 @@
                 <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
                     <button class="btn-rules-header" style="width:100%; justify-content:center; border-radius:8px; padding:8px;" onclick="abrirModalRevisionReglas()">📋 Abrir Panel de Revisión de Reglas</button>
                     <button class="btn-audit" onclick="abrirModalAuditoria()">📊 Abrir Conteo de Repeticiones</button>
+                    <button class="btn-audit" style="background:linear-gradient(135deg,#28a745 0%,#218838 100%);" onclick="abrirValidador14()">🛡️ Menú Validador — 14 Hojas</button>
                 </div>
             </div>
         </div>
@@ -1502,6 +1613,22 @@
             <div id="cuerpoAuditoria">
                 <p style="font-size: 11px; color: var(--text-muted);">Carga tus fotos y genera las tablas para ver la auditoría.</p>
             </div>
+        </div>
+    </div>
+
+    <!-- MENÚ VALIDADOR ESPECIAL: 14 HOJAS / 56 TABLAS -->
+    <div class="modal-overlay" id="modalValidador14">
+        <div class="modal-content" style="max-width:900px; width:94%; max-height:88vh;">
+            <div class="modal-header">
+                <h3>🛡️ Validador en Tiempo Real — 14 Hojas / 56 Tablas</h3>
+                <button class="btn-close-modal" onclick="cerrarValidador14()">✕</button>
+            </div>
+            <div id="validador14Estado"></div>
+            <div class="validador14-tabs">
+                <button class="validador14-tab active" id="validador14TabCobertura" onclick="actualizarValidador14('cobertura')">📸 Cobertura por foto</button>
+                <button class="validador14-tab" id="validador14TabTablas" onclick="actualizarValidador14('tablas')">🔎 Inspección de las 56 tablas</button>
+            </div>
+            <div id="validador14Contenido"></div>
         </div>
     </div>
 
@@ -1553,6 +1680,7 @@
             '4x4_14_poster_1x1':         { cols: 4, rows: 4, tablasPorBloque: 14, barajasPorBloque: 5, defaultColsHoja: 5, defaultRowsHoja: 3, defaultOrientacion: 'landscape' },
             '4x4_12_poster_2x2':         { cols: 4, rows: 4, tablasPorBloque: 12, barajasPorBloque: 4, defaultColsHoja: 4, defaultRowsHoja: 4, defaultOrientacion: 'portrait' },
             '4x4_4':                     { cols: 4, rows: 4, tablasPorBloque: 4,  barajasPorBloque: 2, defaultColsHoja: 2, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
+            'lote_14_hojas_56_dobles':  { cols: 4, rows: 4, tablasPorBloque: 56, barajasPorBloque: 17, defaultColsHoja: 2, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
             '4x4_4_dobles_custom':       { cols: 4, rows: 4, tablasPorBloque: 4,  barajasPorBloque: 2, defaultColsHoja: 2, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
             '4x4_4_centro_compartido':   { cols: 4, rows: 4, tablasPorBloque: 4,  barajasPorBloque: 2, defaultColsHoja: 2, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
             '4x4_8_2banner':             { cols: 4, rows: 4, tablasPorBloque: 4,  barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
@@ -1573,6 +1701,16 @@
             '4x4_40_2bloques':           { cols: 4, rows: 4, tablasPorBloque: 20, barajasPorBloque: 5, defaultColsHoja: 5, defaultRowsHoja: 8, defaultOrientacion: 'landscape' },
             '5x5_8':                     { cols: 5, rows: 5, tablasPorBloque: 8,  barajasPorBloque: 4, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
             '5x5_10':                    { cols: 5, rows: 5, tablasPorBloque: 10, barajasPorBloque: 5, defaultColsHoja: 5, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
+            'cruzada_8':                 { cols: 4, rows: 4, tablasPorBloque: 8,  barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_10':                { cols: 4, rows: 4, tablasPorBloque: 10, barajasPorBloque: 2, defaultColsHoja: 5, defaultRowsHoja: 2, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_12':                { cols: 4, rows: 4, tablasPorBloque: 12, barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 3, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_16':                { cols: 4, rows: 4, tablasPorBloque: 16, barajasPorBloque: 3, defaultColsHoja: 4, defaultRowsHoja: 4, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_20':                { cols: 4, rows: 4, tablasPorBloque: 20, barajasPorBloque: 3, defaultColsHoja: 5, defaultRowsHoja: 4, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_24':                { cols: 4, rows: 4, tablasPorBloque: 24, barajasPorBloque: 4, defaultColsHoja: 6, defaultRowsHoja: 4, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_30':                { cols: 4, rows: 4, tablasPorBloque: 30, barajasPorBloque: 5, defaultColsHoja: 6, defaultRowsHoja: 5, defaultOrientacion: 'landscape', cruzada: true },
+            'pareado_4':                 { cols: 4, rows: 4, tablasPorBloque: 8,  barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape', pareado: true },
+            'pareado_8':                 { cols: 4, rows: 4, tablasPorBloque: 16, barajasPorBloque: 3, defaultColsHoja: 4, defaultRowsHoja: 4, defaultOrientacion: 'landscape', pareado: true },
+            'pareado_10':                { cols: 4, rows: 4, tablasPorBloque: 20, barajasPorBloque: 3, defaultColsHoja: 5, defaultRowsHoja: 4, defaultOrientacion: 'landscape', pareado: true },
             'llaveros':                  { cols: 4, rows: 4, barajasPorBloque: 10, anchoLlavero: 4.0, altoLlavero: 4.0, defaultOrientacion: 'landscape' }
         };
 
@@ -1582,8 +1720,55 @@
             tabloide: { w: 27.94, h: 43.18 }
         };
 
+        /* ===== TABLAS CRUZADAS (8 casillas activas por tabla de 16) ===== */
+        let imagenFondoCruzadasUrl = null;
+
+        function esModoCruzada(modoKey) {
+            return !!(CONFIG_PRESETS[modoKey] && CONFIG_PRESETS[modoKey].cruzada);
+        }
+
+        function esModoPareado(modoKey) {
+            return !!(CONFIG_PRESETS[modoKey] && CONFIG_PRESETS[modoKey].pareado);
+        }
+
+        function obtenerSlotsCruzada() {
+            const sel = document.getElementById('patronCruzadaForma');
+            const forma = sel ? sel.value : 'X';
+            if (forma === 'plus') return [1, 2, 4, 7, 8, 11, 13, 14];
+            if (forma === 'plus_center') return [1, 2, 5, 6, 9, 10, 13, 14];
+            return [0, 3, 5, 6, 9, 10, 12, 15];
+        }
+
+        function resolverPosicionesDoblesValidas(posOriginales, slotsCruzada) {
+            let p1 = posOriginales[0] % 16;
+            let p2 = posOriginales[1] % 16;
+            if (p1 === p2) p2 = (p1 + 1) % 16;
+            let slot1 = slotsCruzada.includes(p1) ? p1 : slotsCruzada[0];
+            let slot2 = slotsCruzada.includes(p2) ? p2 : (slotsCruzada.find(x => x !== slot1) || slotsCruzada[1]);
+            if (slot1 === slot2) slot2 = slotsCruzada.find(x => x !== slot1) || slotsCruzada[1];
+            return [slot1, slot2];
+        }
+
+        function alCambiarFondoCruzada() {
+            const val = document.getElementById('tipoFondoCruzada').value;
+            const rowUpload = document.getElementById('rowUploadFondoCruzadas');
+            if (rowUpload) rowUpload.style.display = (val === 'imagen_custom') ? 'flex' : 'none';
+            renderizarContenido();
+        }
+
+        function cargarImagenFondoCruzadas(input) {
+            if (input.files && input.files[0]) {
+                imagenFondoCruzadasUrl = URL.createObjectURL(input.files[0]);
+                renderizarContenido();
+            }
+        }
+
         function obtenerMaxFavoritas() {
             const modoKey = document.getElementById('presetModo').value;
+            if (esModoCruzada(modoKey)) {
+                const tp = document.getElementById('tipoPatronDoble');
+                return (tp && tp.value !== 'ninguno') ? 6 : 8;
+            }
             if (modoKey === '4x4_6_banner_negocio' || modoKey === '4x4_14_banner_negocio' || modoKey === '4x4_16_banner_negocio') {
                 return 999;
             }
@@ -2371,6 +2556,7 @@
         function actualizarOpcionesTablasDoble(totalTablas) {
             const select = document.getElementById('tablasDobleSelect');
             if (!select) return;
+            if (esModoPareado(document.getElementById('presetModo').value)) totalTablas = Math.ceil(totalTablas / 2); // las dobles solo existen en las tablas normales
             select.innerHTML = '';
 
             let optTodas = document.createElement('option');
@@ -2411,8 +2597,180 @@
         // MOTOR DE BARAJAS REALES (consumo secuencial, dobles = 2 cartas físicas)
         // Solo se activa en los modos listados aquí. Los demás usan el motor anterior.
         // =====================================================================
-        const MODOS_BARAJA_REAL = new Set(['4x4_10']);
+        const MODOS_BARAJA_REAL = new Set(['lote_14_hojas_56_dobles', '4x4_10', '4x4_20_2bloques' , 'cruzada_8', 'cruzada_10', 'cruzada_12', 'cruzada_16', 'cruzada_20', 'cruzada_24', 'cruzada_30', 'pareado_4', 'pareado_8', 'pareado_10']);
         let registroConsumo = null;
+        let lote14Meta = null;
+        let validador14TabActual = 'cobertura';
+
+        function mezclarArray14(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // Lote completo indivisible: 14 hojas x 4 tablas = 56 tablas.
+        // 54 primeras tablas: una doble distinta por foto, fija en [5] y [6].
+        // Tablas 55 y 56: reciclan dos fotos ya utilizadas como doble.
+        function generarLote14Hojas56(mazo) {
+            if (mazo.length !== 54) return { ok:false, motivo:`Este modo necesita exactamente 54 fotos distintas. Actualmente hay ${mazo.length}.` };
+            const ordenDobles = mezclarArray14(Array.from({length:54}, (_,i)=>i));
+            const doblesPorTabla = ordenDobles.concat([ordenDobles[0], ordenDobles[1]]);
+            const demandaDoble = new Array(54).fill(0);
+            doblesPorTabla.forEach(i => demandaDoble[i] += 2);
+            const capacidadRelleno = demandaDoble.map(n => 17 - n); // 17 mazos físicos; 918 cartas disponibles.
+            if (capacidadRelleno.some(n => n < 0) || capacidadRelleno.reduce((a,b)=>a+b,0) < 56*14) {
+                return { ok:false, motivo:'No hay inventario físico suficiente para completar las 56 tablas.' };
+            }
+
+            let rellenosPorTabla = null;
+            // Reintentos con aleatoriedad controlada; la capacidad global deja 22 cartas de margen.
+            for (let intento=0; intento<200 && !rellenosPorTabla; intento++) {
+                const capacidad = capacidadRelleno.slice();
+                const plan = [];
+                let valido = true;
+                for (let t=0; t<56; t++) {
+                    const doble = doblesPorTabla[t];
+                    const elegidas = [];
+                    for (let c=0; c<14; c++) {
+                        const candidatas = Array.from({length:54}, (_,i)=>i)
+                            .filter(i => i !== doble && !elegidas.includes(i) && capacidad[i] > 0)
+                            .sort((a,b) => capacidad[b]-capacidad[a] || Math.random()-0.5);
+                        if (!candidatas.length) { valido=false; break; }
+                        const top = candidatas.slice(0, Math.min(10,candidatas.length));
+                        const elegido = top[Math.floor(Math.random()*top.length)];
+                        elegidas.push(elegido);
+                        capacidad[elegido]--;
+                    }
+                    if (!valido) break;
+                    plan.push(elegidas);
+                }
+                if (valido) rellenosPorTabla = plan;
+            }
+            if (!rellenosPorTabla) return { ok:false, motivo:'No se pudo balancear el inventario de 17 barajas sin repetir fotos dentro de una tabla. Vuelve a generar.' };
+
+            const usadasPorFoto = new Array(54).fill(0);
+            const barajas = Array.from({length:17}, (_,i)=>({num:i+1, consumidas:0, sinUsar:54, orden:Array.from({length:54},(_,j)=>j)}));
+            const consumos = [];
+            const tablas = [];
+            let secuencia = 0;
+            function registrarConsumo(img, tabla, celda, esDoble) {
+                const copia = usadasPorFoto[img];
+                if (copia >= 17) throw new Error(`Se agotaron las 17 copias físicas de la foto ${img+1}.`);
+                usadasPorFoto[img]++;
+                barajas[copia].consumidas++;
+                barajas[copia].sinUsar--;
+                consumos.push({hoja:Math.floor(tabla/4)+1, tabla, baraja:copia+1, carta:img+1, imagen:img, esDoble, celda, secuencia:++secuencia});
+            }
+
+            try {
+                for (let t=0; t<56; t++) {
+                    const doble = doblesPorTabla[t];
+                    const fila = new Array(16).fill(null);
+                    fila[5] = mazo[doble];
+                    fila[6] = mazo[doble];
+                    registrarConsumo(doble,t,5,true);
+                    registrarConsumo(doble,t,6,true);
+                    const relleno = mezclarArray14(rellenosPorTabla[t]);
+                    const libres = Array.from({length:16},(_,i)=>i).filter(i=>i!==5 && i!==6);
+                    libres.forEach((pos,k)=>{
+                        const img = relleno[k];
+                        fila[pos] = mazo[img];
+                        registrarConsumo(img,t,pos,false);
+                    });
+                    tablas.push(fila);
+                }
+            } catch (e) {
+                return {ok:false, motivo:e.message};
+            }
+
+            const meta = {doblesPorTabla, recicladas:[doblesPorTabla[54], doblesPorTabla[55]], totalHojas:14, tablasPorHoja:4};
+            const registro = {
+                modoKey:'lote_14_hojas_56_dobles', hojas:[{
+                    numHoja:1, tamBaraja:54, barajasModo:17, tablasCount:56, casillas:16, casillasActivas:16, offsetTabla:0,
+                    barajas, consumos,
+                    tablas:doblesPorTabla.map((img,t)=>({tabla:t, esperaDoble:true, dobleImagen:img, posDoble:[5,6], favoritasFuera:0}))
+                }], auditoria:null
+            };
+            return {ok:true, tablas, registro, meta};
+        }
+
+        function abrirValidador14() {
+            if (document.getElementById('presetModo').value !== 'lote_14_hojas_56_dobles') {
+                alert('Selecciona primero el modo “14 Hojas | 56 Tablas 4x4”.');
+                return;
+            }
+            if (!estructurasTablas.length) {
+                alert('Primero genera las 56 tablas para poder validarlas.');
+                return;
+            }
+            document.getElementById('modalValidador14').classList.add('open');
+            actualizarValidador14(validador14TabActual);
+        }
+
+        function cerrarValidador14() {
+            document.getElementById('modalValidador14').classList.remove('open');
+        }
+
+        function actualizarValidador14(pestana) {
+            validador14TabActual = pestana || validador14TabActual || 'cobertura';
+            const mazo = imagenesSubidas;
+            const tablas = estructurasTablas;
+            const meta = lote14Meta;
+            const dobles = [];
+            const errores = [];
+            const conteo = new Array(mazo.length).fill(0);
+            const tablasFoto = Array.from({length:mazo.length},()=>[]);
+            let internasOk = true;
+            tablas.forEach((tabla,t)=>{
+                const parOk = tabla && tabla.length===16 && tabla[5]===tabla[6] && tabla[5]!==undefined && tabla[5]!==null;
+                const idx = parOk ? mazo.indexOf(tabla[5]) : -1;
+                if (!parOk || idx<0) errores.push(`Tabla ${t+1}: la pareja fija [5,6] no coincide.`);
+                if (parOk) { dobles.push(idx); conteo[idx]++; tablasFoto[idx].push(t+1); }
+                const mapa = new Map();
+                (tabla||[]).forEach((u,pos)=>{ mapa.set(u,(mapa.get(u)||[]).concat(pos)); });
+                const repetidas = [...mapa.entries()].filter(([u,ps])=>ps.length>1);
+                if (repetidas.length!==1 || repetidas[0][1].length!==2 || repetidas[0][1][0]!==5 || repetidas[0][1][1]!==6) {
+                    internasOk=false; errores.push(`Tabla ${t+1}: hay repeticiones internas fuera de [5,6] o falta la doble.`);
+                }
+            });
+            const primeras54Unicas = new Set(dobles.slice(0,54)).size===54;
+            const coberturaCompleta = mazo.length===54 && conteo.every((n,i)=>n===(meta && meta.recicladas.includes(i) ? 2 : 1));
+            const reciclajeCorrecto = !!meta && dobles[54]===meta.recicladas[0] && dobles[55]===meta.recicladas[1] && meta.recicladas[0]!==meta.recicladas[1];
+            const perfecto = tablas.length===56 && dobles.length===56 && primeras54Unicas && coberturaCompleta && reciclajeCorrecto && internasOk && errores.length===0;
+            const estado = document.getElementById('validador14Estado');
+            estado.innerHTML = perfecto
+                ? '<div class="validador14-perfect">🟢 VALIDACIÓN PERFECTA — 54 DOBLES ÚNICAS CONFIRMADAS + 2 RECICLADAS · 56/56 TABLAS CORRECTAS</div>'
+                : `<div class="validador14-error">🔴 VALIDACIÓN CON OBSERVACIONES — ${errores.length} error(es). Tablas detectadas: ${tablas.length}/56 · Fotos cargadas: ${mazo.length}/54 · Dobles distintas en las primeras 54: ${new Set(dobles.slice(0,54)).size}/54</div>`;
+            document.getElementById('validador14TabCobertura').classList.toggle('active',validador14TabActual==='cobertura');
+            document.getElementById('validador14TabTablas').classList.toggle('active',validador14TabActual==='tablas');
+            const cont = document.getElementById('validador14Contenido');
+            if (validador14TabActual==='cobertura') {
+                let html='<div class="validador14-scroll"><table class="audit-table"><thead><tr><th>Foto</th><th>Veces como doble</th><th>Tablas</th><th>Resultado</th></tr></thead><tbody>';
+                mazo.forEach((url,i)=>{
+                    const esperado = meta && meta.recicladas.includes(i) ? 2 : 1;
+                    const ok = conteo[i]===esperado;
+                    html+=`<tr><td><b>Foto ${i+1}</b></td><td>${conteo[i]}</td><td style="font-size:10px;">${tablasFoto[i].join(', ')||'—'}</td><td style="font-weight:800;color:${ok?'#218838':'#dc3545'}">${ok?'✓ OK':`✕ Debía ser ${esperado}`}</td></tr>`;
+                });
+                html+='</tbody></table></div>';
+                cont.innerHTML=html;
+            } else {
+                let html='<div class="validador14-scroll"><table class="audit-table"><thead><tr><th>Tabla</th><th>Hoja</th><th>Foto doble</th><th>tabla[5] === tabla[6]</th><th>Sin otras repeticiones</th><th>Estado</th></tr></thead><tbody>';
+                tablas.forEach((tabla,t)=>{
+                    const parOk=tabla && tabla[5]===tabla[6];
+                    const mapa=new Map(); (tabla||[]).forEach((u,pos)=>mapa.set(u,(mapa.get(u)||[]).concat(pos)));
+                    const reps=[...mapa.values()].filter(ps=>ps.length>1);
+                    const sinOtras=reps.length===1 && reps[0].length===2 && reps[0][0]===5 && reps[0][1]===6;
+                    const idx=parOk?mazo.indexOf(tabla[5]):-1;
+                    const ok=parOk&&sinOtras&&idx>=0;
+                    html+=`<tr><td><b>${t+1}</b></td><td>${Math.floor(t/4)+1}</td><td>${idx>=0?'Foto '+(idx+1):'—'}</td><td style="color:${parOk?'#218838':'#dc3545'}">${parOk?'Sí':'No'}</td><td style="color:${sinOtras?'#218838':'#dc3545'}">${sinOtras?'Sí':'No'}</td><td><b style="color:${ok?'#218838':'#dc3545'}">${ok?'🟢 OK':'🔴 ERROR'}</b></td></tr>`;
+                });
+                html+='</tbody></table></div>';
+                cont.innerHTML=html;
+            }
+        }
 
         function barajarIndicesReales(n) {
             const a = Array.from({ length: n }, (_, i) => i);
@@ -2426,6 +2784,8 @@
         function intentarHojaBarajasReales(p) {
             const N = p.mazoActivo.length;
             const C = p.casillas;
+            const slots = p.slots || Array.from({ length: C }, (_, i) => i); // casillas activas (cruzada = 8 de 16)
+            const nAct = slots.length;
             const favIdx = [];
             p.favsUrls.forEach(u => { const i = p.mazoActivo.indexOf(u); if (i >= 0 && !favIdx.includes(i)) favIdx.push(i); });
             const setFav = new Set(favIdx);
@@ -2441,7 +2801,7 @@
             tablasConDoble.forEach((t, k) => { dobleDe[t] = elegibles[k]; });
 
             // 2) Cuántas barajas hacen falta (nunca un mínimo arbitrario)
-            const celdasDeBaraja = p.tablasCount * (C - favIdx.length);
+            const celdasDeBaraja = p.tablasCount * (nAct - favIdx.length);
             const nb = Math.max(Math.ceil(celdasDeBaraja / N), tablasConDoble.length > 0 ? 2 : 1);
 
             // 3) Barajas independientes: cada una con su propio orden aleatorio y su propio inventario
@@ -2455,6 +2815,100 @@
             const infoTablas = [];
             const tablasIdx = [];
 
+            // En los modos pareados se planifican juntas todas las casillas que alimentan las cruzadas:
+            // las 54 figuras aparecen al menos una vez y el resto son apariciones adicionales.
+            // 8 cruzadas = 64 casillas (10 adicionales); 10 cruzadas = 80 casillas (26 adicionales).
+            // Las dobles se reservan dentro de esa misma distribución cuando tocan la cruz.
+            let proyeccionPorTabla = null;
+            const slotsProy = p.proyeccionSlots || slots;
+            if (p.proyeccionPareada) {
+                const nPareadas = p.tablasCount;
+                const totalCasillasCruz = nPareadas * slotsProy.length;
+                if (N !== 54 || ![8, 10].includes(nPareadas) || nAct !== 16 || slotsProy.length !== 8) {
+                    return { ok: false, fatal: true, motivo: 'La distribución 54 + adicionales requiere 54 imágenes y un bloque de 8 o 10 tablas normales con 8 casillas cruzadas cada una.' };
+                }
+                const basePorFila = Math.floor(N / nPareadas);
+                const sobrantesBase = N % nPareadas;
+                const objetivos = barajarIndicesReales(nPareadas).map((_, i) => basePorFila + (i < sobrantesBase ? 1 : 0));
+                const filas = Array.from({ length: nPareadas }, () => []);
+                const reservadasFuera = new Array(N).fill(0);
+                const doblesEnCruz = new Array(nPareadas).fill(null);
+                for (let t = 0; t < nPareadas; t++) {
+                    if (dobleDe[t] < 0) continue;
+                    const posEnCruz = p.posDoble.filter(pos => slotsProy.includes(pos)).length;
+                    reservadasFuera[dobleDe[t]] += 2 - posEnCruz;
+                    if (posEnCruz > 0) doblesEnCruz[t] = dobleDe[t];
+                }
+                // Primero se fija la figura doble en la fila que le corresponde, si aparece en la cruz.
+                for (let t = 0; t < nPareadas; t++) if (doblesEnCruz[t] !== null) filas[t].push(doblesEnCruz[t]);
+                const prohibidasFila = dobleDe.map((x, t) => x >= 0 && doblesEnCruz[t] === null ? x : -1);
+                const faltantes = barajarIndicesReales(N).filter(i => !filas.some(f => f.includes(i)) && !dobleDe.includes(i));
+                for (let t = 0; t < nPareadas; t++) {
+                    while (filas[t].length < objetivos[t]) {
+                        const k = faltantes.findIndex(i => i !== prohibidasFila[t]);
+                        if (k < 0) return { ok: false, motivo: 'No se pudo distribuir el mazo base sin invadir la posición reservada para una doble.' };
+                        filas[t].push(faltantes.splice(k, 1)[0]);
+                    }
+                }
+                if (faltantes.length) return { ok: false, motivo: 'No se pudo distribuir el mazo base entre las tablas cruzadas.' };
+                const conteoProy = new Array(N).fill(0);
+                filas.forEach(f => f.forEach(i => conteoProy[i]++));
+                const extrasPorFila = filas.map((f, t) => {
+                    const extras = [];
+                    const doble = doblesEnCruz[t];
+                    if (doble !== null && p.posDoble.every(pos => slotsProy.includes(pos))) {
+                        extras.push(doble);
+                        conteoProy[doble]++;
+                    }
+                    return extras;
+                });
+                for (let t = 0; t < nPareadas; t++) {
+                    while (filas[t].length + extrasPorFila[t].length < slotsProy.length) {
+                        const candidatos = barajarIndicesReales(N).filter(i =>
+                            !filas[t].includes(i) && !extrasPorFila[t].includes(i) && i !== prohibidasFila[t] && !pendientes.has(i) &&
+                            conteoProy[i] < Math.max(1, nb - reservadasFuera[i])
+                        );
+                        if (!candidatos.length) return { ok: false, motivo: 'No hay copias físicas suficientes para completar las casillas cruzadas respetando las dobles.' };
+                        const elegido = candidatos[0];
+                        extrasPorFila[t].push(elegido);
+                        conteoProy[elegido]++;
+                    }
+                }
+                proyeccionPorTabla = filas.map((base, t) => {
+                    const valores = [...base, ...extrasPorFila[t]];
+                    const asignacion = new Array(C).fill(null);
+                    const posicionesDobleCruz = p.posDoble.filter(pos => slotsProy.includes(pos));
+                    if (doblesEnCruz[t] !== null) {
+                        posicionesDobleCruz.forEach(pos => { asignacion[pos] = dobleDe[t]; });
+                    }
+                    const libres = slotsProy.filter(pos => asignacion[pos] === null);
+                    let restantes = valores.slice();
+                    if (doblesEnCruz[t] !== null) {
+                        const quitar = posicionesDobleCruz.length === 2 ? 2 : 1;
+                        for (let q = 0; q < quitar; q++) {
+                            const idxX = restantes.indexOf(dobleDe[t]);
+                            if (idxX >= 0) restantes.splice(idxX, 1);
+                        }
+                    }
+                    const mezcla = barajarIndicesReales(restantes.length).map(i => restantes[i]);
+                    libres.forEach((pos, i) => { asignacion[pos] = mezcla[i]; });
+                    return asignacion;
+                });
+            }
+
+            // Reservar físicamente las cartas que necesitarán las cruzadas futuras para
+            // evitar que el llenado de las casillas normales las consuma antes de tiempo.
+            const reservasProyeccion = new Array(N).fill(0);
+            if (proyeccionPorTabla) {
+                for (let t = 0; t < p.tablasCount; t++) {
+                    for (const s of slotsProy) {
+                        if (p.tieneDoble[t] && p.posDoble.includes(s)) continue; // ya se consumen como doble
+                        const img = proyeccionPorTabla[t][s];
+                        if (img !== null && img !== undefined) reservasProyeccion[img]++;
+                    }
+                }
+            }
+
             function consumir(b, pos, t, celda, esDoble) {
                 const bar = barajas[b];
                 const img = bar.orden[pos];
@@ -2465,12 +2919,18 @@
             }
 
             for (let t = 0; t < p.tablasCount; t++) {
-                const cells = new Array(C).fill(null);
+                const cells = new Array(C).fill(-1);          // -1 = casilla vacía decorativa (no lleva carta)
+                slots.forEach(s => { cells[s] = null; });
                 const enTabla = new Set();
+                if (favIdx.length > nAct - (p.tieneDoble[t] ? 2 : 0)) {
+                    return { ok: false, fatal: true, motivo: `Hay ${favIdx.length} favoritas y la tabla ${p.offsetTabla + t + 1} solo tiene ${nAct - (p.tieneDoble[t] ? 2 : 0)} casillas libres${p.tieneDoble[t] ? ' (la doble ocupa 2)' : ''}. Reduce las favoritas o quita la doble.` };
+                }
 
                 // Favoritas (misma lógica que el motor anterior; no salen de la baraja)
                 if (favIdx.length > 0) {
-                    if (p.patronAcomodoFavs === 'centro_esquinas' && favIdx.length >= 5) {
+                    const posEsqBR = (p.colsGrid === 5) ? [0, 4, 20, 24] : ((p.colsGrid === 3) ? [0, 2, 6, 8] : [0, 3, 12, 15]);
+                    const centroAplica = [p.posCentro, ...posEsqBR].every(x => slots.includes(x));
+                    if (p.patronAcomodoFavs === 'centro_esquinas' && favIdx.length >= 5 && centroAplica) {
                         const idxPref = p.idxCentroPref;
                         const cartaCentro = favIdx[idxPref] !== undefined ? favIdx[idxPref] : favIdx[0];
                         const esq = favIdx.filter((_, k) => k !== idxPref).slice(0, 4);
@@ -2486,14 +2946,14 @@
                     }
                 }
                 let favsColocadas = 0;
-                cells.forEach(c => { if (c !== null) favsColocadas++; });
+                cells.forEach(c => { if (c !== null && c !== -1) favsColocadas++; });
 
                 // Doble: 2 posiciones + 2 cartas físicas (de dos barajas distintas)
                 if (p.tieneDoble[t]) {
                     const X = dobleDe[t];
                     const p1 = p.posDoble[0], p2 = p.posDoble[1];
                     [p1, p2].forEach(pos => {
-                        if (cells[pos] !== null) {
+                        if (cells[pos] !== null && cells[pos] !== -1) {
                             const fav = cells[pos];
                             const otras = [];
                             for (let i = 0; i < C; i++) if (cells[i] === null && i !== p1 && i !== p2) otras.push(i);
@@ -2512,6 +2972,25 @@
                     pendientes.delete(X);
                 }
 
+                // Colocar primero la proyección de la cruz y consumir su copia física exacta.
+                if (proyeccionPorTabla) {
+                    for (const s of slotsProy) {
+                        if (cells[s] !== null) continue; // las posiciones de la doble ya consumieron sus dos cartas
+                        const img = proyeccionPorTabla[t][s];
+                        if (img === null || img === undefined || enTabla.has(img)) return { ok: false, motivo: 'La proyección cruzada contiene una figura duplicada dentro de la misma tabla.' };
+                        let tomada = false;
+                        for (let b = 0; b < nb && !tomada; b++) {
+                            const pos = barajas[b].orden.indexOf(img);
+                            if (pos >= 0 && !barajas[b].usada[pos]) {
+                                consumir(b, pos, t, s, false);
+                                reservasProyeccion[img] = Math.max(0, reservasProyeccion[img] - 1);
+                                cells[s] = img; enTabla.add(img); tomada = true;
+                            }
+                        }
+                        if (!tomada) return { ok: false, motivo: 'Se agotaron las copias físicas de una figura requerida por la cruzada.' };
+                    }
+                }
+
                 // Resto de casillas: consumo en orden (baraja 1, luego 2, luego 3...), saltando figuras ya presentes
                 for (let c = 0; c < C; c++) {
                     if (cells[c] !== null) continue;
@@ -2522,6 +3001,7 @@
                             if (bar.usada[pos]) continue;
                             const img = bar.orden[pos];
                             if (enTabla.has(img)) continue;
+                            if (copias[img] <= reservasProyeccion[img]) continue; // conserva las copias que aún necesitarán las cruzadas futuras
                             if (pendientes.has(img) && copias[img] <= 2) continue; // reserva para su doble futura
                             consumir(b, pos, t, c, false);
                             cells[c] = img; enTabla.add(img); tomada = true;
@@ -2537,9 +3017,9 @@
 
             return {
                 ok: true,
-                tablas: tablasIdx.map(cells => cells.map(i => p.mazoActivo[i])),
+                tablas: tablasIdx.map(cells => cells.map(i => i === -1 ? 'EMPTY_SLOT' : p.mazoActivo[i])),
                 registro: {
-                    numHoja: p.numHoja, tamBaraja: N, barajasModo: p.barajasModo, tablasCount: p.tablasCount, casillas: C, offsetTabla: p.offsetTabla,
+                    numHoja: p.numHoja, tamBaraja: N, barajasModo: p.barajasModo, tablasCount: p.tablasCount, casillas: C, casillasActivas: nAct, offsetTabla: p.offsetTabla,
                     barajas: barajas.map(b => ({ num: b.num, consumidas: b.consumidas, sinUsar: N - b.consumidas, orden: b.orden.slice() })),
                     consumos: consumos, tablas: infoTablas
                 }
@@ -2562,7 +3042,7 @@
             const porTabla = {}; // abs idx -> {ok, msgs[]}
             const errT = (t, m) => { (porTabla[t] = porTabla[t] || []).push(m); };
             const mk = (n, nombre) => ({ n: n, nombre: nombre, ok: true, detalle: '' });
-            const c1 = mk(1, 'Cada tabla tiene 16 casillas llenas');
+            const c1 = mk(1, 'Cada tabla tiene todas sus casillas activas llenas');
             const c2 = mk(2, 'Cada tabla tiene exactamente una doble (si la modalidad lo pide)');
             const c3 = mk(3, 'La figura doble aparece exactamente 2 veces');
             const c4 = mk(4, 'La doble consume 2 cartas físicas (de 2 barajas distintas)');
@@ -2570,7 +3050,11 @@
             const c6 = mk(6, 'No se consumen más cartas de las disponibles');
             const c7 = mk(7, 'Total de apariciones = consumo registrado');
             let totalApar = 0, totalCons = 0, totalFavs = 0, totalDisp = 0, totalBarajas = 0, dobles = 0, tablasN = 0;
-            const fallos = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+            const fallos = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
+            const c8 = mk(8, 'Cada cruzada es copia exacta de su tabla normal (solo se ve la cruz)');
+            const c9 = mk(9, 'Las 8 cruzadas reúnen las 54 figuras + 10 apariciones repetidas');
+            let totalPareadas = 0;
+            let totalBloques54 = 0;
 
             reg.hojas.forEach(h => {
                 const claveVista = new Set();
@@ -2587,16 +3071,47 @@
                 if (h.consumos.length > disp) fallos[6].push(`Hoja ${h.numHoja}: se consumieron ${h.consumos.length} cartas y el modo dispone de ${disp}`);
                 h.barajas.forEach(b => { if (b.consumidas > h.tamBaraja) fallos[6].push(`Baraja ${b.num} sobreconsumida`); });
 
+                if ([8, 10].includes((h.pareadas || []).length) && h.tamBaraja === 54 && (h.slotsPareada || []).length === 8) {
+                    const conteoCruzas = {};
+                    (h.pareadas || []).forEach(pr => {
+                        const tablaC = tablasUrls[pr.cruzada] || [];
+                        (h.slotsPareada || []).forEach(pos => {
+                            const u = tablaC[pos];
+                            if (u && u !== 'EMPTY_SLOT') conteoCruzas[u] = (conteoCruzas[u] || 0) + 1;
+                        });
+                    });
+                    const totalCruzas = Object.values(conteoCruzas).reduce((a, b) => a + b, 0);
+                    const unicasCruzas = Object.keys(conteoCruzas).length;
+                    const extrasCruzas = Object.values(conteoCruzas).reduce((a, b) => a + Math.max(0, b - 1), 0);
+                    totalBloques54++;
+                    const extrasEsperadas = (h.pareadas || []).length * 8 - 54;
+                    if (totalCruzas !== (h.pareadas || []).length * 8 || unicasCruzas !== 54 || extrasCruzas !== extrasEsperadas) {
+                        fallos[9] = fallos[9] || [];
+                        fallos[9].push(`Bloque pareado: ${totalCruzas} casillas, ${unicasCruzas} figuras distintas y ${extrasCruzas} repeticiones extra`);
+                    }
+                }
+
+                (h.pareadas || []).forEach(pr => {
+                    const a = tablasUrls[pr.normal] || [], bb = tablasUrls[pr.cruzada] || [];
+                    let bien = a.length > 0 && a.length === bb.length;
+                    for (let i = 0; bien && i < a.length; i++) {
+                        if (bb[i] !== (h.slotsPareada.includes(i) ? a[i] : 'EMPTY_SLOT')) bien = false;
+                    }
+                    totalPareadas++;
+                    if (!bien) { fallos[8].push(`Cruzada ${pr.cruzada + 1} no coincide con la tabla normal ${pr.normal + 1}`); errT(pr.normal, 'cruzada distinta'); }
+                });
+
                 h.tablas.forEach(info => {
                     tablasN++;
                     const t = info.tabla;
-                    const tabla = tablasUrls[t] || [];
+                    const tablaCompleta = tablasUrls[t] || [];
+                    const tabla = tablaCompleta.filter(u => u !== 'EMPTY_SLOT');
                     const cnt = {};
                     tabla.forEach(u => { const i = mazo.indexOf(u); cnt[i] = (cnt[i] || 0) + 1; });
                     totalApar += tabla.length;
                     totalFavs += info.favoritasFuera;
 
-                    if (tabla.length !== h.casillas || tabla.some(x => !x)) { fallos[1].push(`Tabla ${t + 1}: ${tabla.length} casillas`); errT(t, 'casillas'); }
+                    if (tablaCompleta.length !== h.casillas || tabla.length !== (h.casillasActivas || h.casillas) || tabla.some(x => !x)) { fallos[1].push(`Tabla ${t + 1}: ${tabla.length} casillas activas de ${(h.casillasActivas || h.casillas)}`); errT(t, 'casillas'); }
 
                     const repetidas = Object.keys(cnt).filter(k => cnt[k] > 1);
                     if (info.esperaDoble) {
@@ -2622,7 +3137,7 @@
             });
 
             const fin = (c, ok) => { c.ok = ok; checks.push(c); };
-            c1.detalle = `${tablasN} tablas revisadas`;
+            c1.detalle = `${tablasN} tablas revisadas (${reg.hojas.length ? (reg.hojas[0].casillasActivas || reg.hojas[0].casillas) : 0} casillas activas por tabla)`;
             c2.detalle = `${dobles} tabla(s) con doble esperada`;
             c3.detalle = `${dobles} doble(s) verificadas`;
             c4.detalle = `${dobles * 2} cartas físicas en dobles`;
@@ -2634,6 +3149,16 @@
                 if (f.length) c.detalle = f.slice(0, 4).join(' | ') + (f.length > 4 ? ` ... (+${f.length - 4})` : '');
                 fin(c, f.length === 0);
             });
+            if (totalPareadas > 0) {
+                c8.detalle = `${totalPareadas} cruzadas verificadas contra su tabla normal`;
+                if (fallos[8].length) c8.detalle = fallos[8].slice(0, 4).join(' | ');
+                fin(c8, fallos[8].length === 0);
+            }
+            if (totalBloques54 > 0) {
+                c9.detalle = `${totalBloques54} bloque(s) revisado(s): distribución de 54 figuras y apariciones adicionales`; 
+                if (fallos[9] && fallos[9].length) c9.detalle = fallos[9].slice(0, 4).join(' | ');
+                fin(c9, !fallos[9] || fallos[9].length === 0);
+            }
             return { ok: checks.every(c => c.ok), checks: checks, porTabla: porTabla, totales: { apariciones: totalApar, consumidas: totalCons, favoritas: totalFavs, disponibles: totalDisp, barajas: totalBarajas, tablas: tablasN, dobles: dobles } };
         }
 
@@ -2712,6 +3237,11 @@
 
             let totalTablasRequeridas = parseInt(document.getElementById('cantidadTablasInput').value) || 5;
             if (totalTablasRequeridas < 1) totalTablasRequeridas = 1;
+            if ((modoKey === 'pareado_8' && totalTablasRequeridas % 16 !== 0) || (modoKey === 'pareado_10' && totalTablasRequeridas % 20 !== 0)) {
+                const cantidad = modoKey === 'pareado_8' ? 8 : 10;
+                alert(`Para garantizar las 54 imágenes y sus apariciones adicionales, el modo de ${cantidad} cruzadas necesita generar bloques completos de ${cantidad * 2} tablas: ${cantidad} normales y sus ${cantidad} cruzadas.`);
+                return;
+            }
 
             if (modoKey === 'llaveros') {
                 estructurasTablas = [];
@@ -2771,6 +3301,35 @@
             }
 
             estructurasTablas = [];
+            lote14Meta = null;
+            if (modoKey === 'lote_14_hojas_56_dobles') {
+                estructurasTablas = [];
+                lote14Meta = null;
+                if (mazoActivo.length !== 54) {
+                    actualizarAcomodoManual();
+                    alert(`El modo 14 Hojas necesita exactamente 54 fotos en el mazo. Tienes ${mazoActivo.length}.`);
+                    return;
+                }
+                totalTablasRequeridas = 56;
+                document.getElementById('cantidadTablasInput').value = 56;
+                document.getElementById('cantidadHojasInput').value = 14;
+                document.getElementById('colsHoja').value = 2;
+                document.getElementById('rowsHoja').value = 2;
+                const lote = generarLote14Hojas56(mazoActivo);
+                if (!lote.ok) { alert('❌ No se pudo generar el lote de 14 hojas.\n' + lote.motivo); return; }
+                estructurasTablas = lote.tablas;
+                lote14Meta = lote.meta;
+                registroConsumo = lote.registro;
+                registroConsumo.auditoria = auditarRegistroConsumo(registroConsumo, estructurasTablas, mazoActivo);
+                if (!registroConsumo.auditoria.ok) {
+                    const falla = registroConsumo.auditoria.checks.filter(c=>!c.ok).map(c=>`Regla ${c.n}: ${c.detalle}`).join('\n');
+                    estructurasTablas = []; registroConsumo = null; lote14Meta = null;
+                    alert('❌ La auditoría física detectó un problema.\n' + falla); return;
+                }
+                actualizarAcomodoManual();
+                if (document.getElementById('modalValidador14').classList.contains('open')) actualizarValidador14(validador14TabActual);
+                return;
+            }
             if (MODOS_BARAJA_REAL.has(modoKey)) registroConsumo = { modoKey: modoKey, hojas: [], auditoria: null };
 
             let totalHojas = Math.max(1, Math.ceil(totalTablasRequeridas / tablasPorHoja));
@@ -2785,8 +3344,144 @@
 
                 if (MODOS_BARAJA_REAL.has(modoKey)) {
                     const posCentroBR = (colsGrid === 5) ? 12 : ((colsGrid === 3) ? 4 : 10);
+                    const cfgBR = CONFIG_PRESETS[modoKey];
+                    const esParBR = !!cfgBR.pareado;
+                    const slotsBR = (cfgBR.cruzada) ? obtenerSlotsCruzada() : null;
+                    const slotsParBR = esParBR ? obtenerSlotsCruzada() : null;
+                    const slotsDobleBR = slotsBR || slotsParBR;
+                    const posDobleBR = slotsDobleBR ? resolverPosicionesDoblesValidas(posDoble, slotsDobleBR) : posDoble;
+                    
+                    if (MODOS_BARAJA_REAL.has(modoKey)) {
+                    const posCentroBR = (colsGrid === 5) ? 12 : ((colsGrid === 3) ? 4 : 10);
+                    const cfgBR = CONFIG_PRESETS[modoKey];
+                    const esParBR = !!cfgBR.pareado;
+                    const slotsBR = (cfgBR.cruzada) ? obtenerSlotsCruzada() : null;
+                    const slotsParBR = esParBR ? obtenerSlotsCruzada() : null;
+                    const slotsDobleBR = slotsBR || slotsParBR;
+                    const posDobleBR = slotsDobleBR ? resolverPosicionesDoblesValidas(posDoble, slotsDobleBR) : posDoble;
+
+                    // 1. Identificar si es 2 bloques para dividir la hoja (10 arriba / 10 abajo)
+                    const es2B = esModo2Bloques(modoKey);
+                    const bloquesAProcesar = es2B ? [
+                        { count: Math.floor(tablasEnEstaHoja / 2), favs: favsB1Hoja },
+                        { count: Math.ceil(tablasEnEstaHoja / 2), favs: (favsB2Hoja.length > 0 ? favsB2Hoja : favsB1Hoja) }
+                    ] : [
+                        { count: tablasEnEstaHoja, favs: favsB1Hoja }
+                    ];
+
+                    // 2. Bucle para procesar Bloque 1 y Bloque 2 de forma independiente
+                    for (let subB of bloquesAProcesar) {
+                        if (subB.count <= 0) continue;
+                        const nNormalesBR = esParBR ? Math.ceil(subB.count / 2) : subB.count;
+                        const nCruzadasBR = esParBR ? Math.floor(subB.count / 2) : 0;
+                        const tieneDobleBR = [];
+                        for (let tb = 0; tb < nNormalesBR; tb++) {
+                            const idxAbsBR = estructurasTablas.length + tb;
+                            let llBR = false;
+                            if (tipoPatron !== 'ninguno') {
+                                if (seleccionTabla === 'todas') llBR = true;
+                                else if (seleccionTabla.startsWith('par_')) {
+                                    const partsBR = seleccionTabla.split('_');
+                                    if (idxAbsBR === parseInt(partsBR[1]) || idxAbsBR === parseInt(partsBR[2])) llBR = true;
+                                } else if (seleccionTabla === `ind_${idxAbsBR}`) llBR = true;
+                            }
+                            if (!esParBR && patronAcomodoFavs === 'centro_esquinas' && posDobleBR.includes(posCentroBR)) llBR = false;
+                            tieneDobleBR.push(llBR);
+                        }
+
+                        const resBR = generarHojaBarajasReales({
+                            mazoActivo: mazoActivo, 
+                            tablasCount: nNormalesBR, 
+                            offsetTabla: estructurasTablas.length, 
+                            numHoja: numHojaActual,
+                            casillas: casillasPorTabla, 
+                            colsGrid: colsGrid, 
+                            favsUrls: esParBR ? [] : subB.favs, 
+                            patronAcomodoFavs: patronAcomodoFavs,
+                            idxCentroPref: parseInt(document.getElementById('selectCartaCentroFav').value) || 0,
+                            posDoble: posDobleBR, 
+                            posCentro: posCentroBR, 
+                            tieneDoble: tieneDobleBR, 
+                            slots: slotsBR,
+                            proyeccionSlots: esParBR ? slotsParBR : null,
+                            proyeccionPareada: ((modoKey === 'pareado_8' && nNormalesBR === 8) || (modoKey === 'pareado_10' && nNormalesBR === 10)),
+                            barajasModo: CONFIG_PRESETS[modoKey].barajasPorBloque
+                        });
+
+                        if (!resBR.ok) {
+                            console.error('Motor de barajas:', resBR.motivo);
+                            alert('❌ ERROR: no se pudo generar la hoja ' + numHojaActual + ' respetando las barajas y las dobles.\n' + resBR.motivo);
+                            estructurasTablas = [];
+                            registroConsumo = null;
+                            actualizarAcomodoManual();
+                            return;
+                        }
+
+                        resBR.tablas.forEach(tb => estructurasTablas.push(tb));
+                        if (esParBR) {
+                            const offPar = resBR.registro.offsetTabla;
+                            resBR.registro.pareadas = [];
+                            resBR.registro.slotsPareada = slotsParBR;
+                            registroConsumo.cruzadasPareadas = registroConsumo.cruzadasPareadas || new Set();
+                            for (let k = 0; k < nCruzadasBR; k++) {
+                                estructurasTablas.push(resBR.tablas[k].map((u, i) => slotsParBR.includes(i) ? u : 'EMPTY_SLOT'));
+                                resBR.registro.pareadas.push({ normal: offPar + k, cruzada: offPar + nNormalesBR + k });
+                                registroConsumo.cruzadasPareadas.add(offPar + nNormalesBR + k);
+                            }
+                        }
+                        registroConsumo.hojas.push(resBR.registro);
+                    }
+                    continue;
+                }
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    const nNormalesBR = esParBR ? Math.ceil(tablasEnEstaHoja / 2) : tablasEnEstaHoja;
+                    const nCruzadasBR = esParBR ? Math.floor(tablasEnEstaHoja / 2) : 0;
                     const tieneDobleBR = [];
-                    for (let tb = 0; tb < tablasEnEstaHoja; tb++) {
+                    for (let tb = 0; tb < nNormalesBR; tb++) {
                         const idxAbsBR = estructurasTablas.length + tb;
                         let llBR = false;
                         if (tipoPatron !== 'ninguno') {
@@ -2796,14 +3491,14 @@
                                 if (idxAbsBR === parseInt(partsBR[1]) || idxAbsBR === parseInt(partsBR[2])) llBR = true;
                             } else if (seleccionTabla === `ind_${idxAbsBR}`) llBR = true;
                         }
-                        if (patronAcomodoFavs === 'centro_esquinas' && posDoble.includes(posCentroBR)) llBR = false;
+                        if (!esParBR && patronAcomodoFavs === 'centro_esquinas' && posDobleBR.includes(posCentroBR)) llBR = false;
                         tieneDobleBR.push(llBR);
                     }
                     const resBR = generarHojaBarajasReales({
-                        mazoActivo: mazoActivo, tablasCount: tablasEnEstaHoja, offsetTabla: estructurasTablas.length, numHoja: numHojaActual,
-                        casillas: casillasPorTabla, colsGrid: colsGrid, favsUrls: favsB1Hoja, patronAcomodoFavs: patronAcomodoFavs,
+                        mazoActivo: mazoActivo, tablasCount: nNormalesBR, offsetTabla: estructurasTablas.length, numHoja: numHojaActual,
+                        casillas: casillasPorTabla, colsGrid: colsGrid, favsUrls: esParBR ? [] : favsB1Hoja, patronAcomodoFavs: patronAcomodoFavs,
                         idxCentroPref: parseInt(document.getElementById('selectCartaCentroFav').value) || 0,
-                        posDoble: posDoble, posCentro: posCentroBR, tieneDoble: tieneDobleBR,
+                        posDoble: posDobleBR, posCentro: posCentroBR, tieneDoble: tieneDobleBR, slots: slotsBR,
                         barajasModo: CONFIG_PRESETS[modoKey].barajasPorBloque
                     });
                     if (!resBR.ok) {
@@ -2815,6 +3510,17 @@
                         return;
                     }
                     resBR.tablas.forEach(tb => estructurasTablas.push(tb));
+                    if (esParBR) {
+                        const offPar = resBR.registro.offsetTabla;
+                        resBR.registro.pareadas = [];
+                        resBR.registro.slotsPareada = slotsParBR;
+                        registroConsumo.cruzadasPareadas = registroConsumo.cruzadasPareadas || new Set();
+                        for (let k = 0; k < nCruzadasBR; k++) {
+                            estructurasTablas.push(resBR.tablas[k].map((u, i) => slotsParBR.includes(i) ? u : 'EMPTY_SLOT'));
+                            resBR.registro.pareadas.push({ normal: offPar + k, cruzada: offPar + nNormalesBR + k });
+                            registroConsumo.cruzadasPareadas.add(offPar + nNormalesBR + k);
+                        }
+                    }
                     registroConsumo.hojas.push(resBR.registro);
                     continue;
                 }
@@ -3126,6 +3832,7 @@
             });
 
             estructurasTablas.forEach((tabla, indexLocal) => {
+                if (registroConsumo && registroConsumo.cruzadasPareadas && registroConsumo.cruzadasPareadas.has(indexLocal)) return; // las cruzadas son copia de las normales
                 let numTablaAbsoluto = indexLocal + 1;
                 tabla.forEach(cartaUrl => {
                     let idxCarta = mazoActual.indexOf(cartaUrl);
@@ -3688,7 +4395,17 @@
                         if (esLlaveroFotoUnica) {
                             casilla.style.border = 'none';
                         }
-                        casilla.innerHTML = `<img src="${imgUrl}">`;
+                        if (imgUrl === 'EMPTY_SLOT') {
+                            casilla.classList.add('casilla-vacia');
+                            const tipoFondoCruz = document.getElementById('tipoFondoCruzada') ? document.getElementById('tipoFondoCruzada').value : 'blanco';
+                            if (tipoFondoCruz === 'imagen_custom' && imagenFondoCruzadasUrl) {
+                                casilla.innerHTML = `<img src="${imagenFondoCruzadasUrl}" class="img-fondo-vacia">`;
+                            } else if (tipoFondoCruz !== 'blanco' && tipoFondoCruz !== 'imagen_custom') {
+                                casilla.classList.add(tipoFondoCruz);
+                            }
+                        } else {
+                            casilla.innerHTML = `<img src="${imgUrl}">`;
+                        }
                         tabla.appendChild(casilla);
                     });
 
@@ -3844,7 +4561,7 @@
                 panelPoster2x2.style.display = (modoKey === '4x4_12_poster_2x2' || modoKey === '4x4_14_poster_1x1') ? 'flex' : 'none';
             }
 
-            const panelCentroCompartido = document.getElementById('rowCentroCompartidoConfig');
+            const panelCentroCompartido = document.getElementById('r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8');
             if (panelCentroCompartido) {
                 panelCentroCompartido.style.display = (modoKey === '4x4_4_centro_compartido') ? 'flex' : 'none';
             }
@@ -3853,6 +4570,13 @@
             if (panelDoblesCustom) {
                 panelDoblesCustom.style.display = (modoKey === '4x4_4_dobles_custom') ? 'flex' : 'none';
             }
+            const panelCruzada = document.getElementById('rowCruzadasConfig');
+            if (panelCruzada) panelCruzada.style.display = (esModoCruzada(modoKey) || esModoPareado(modoKey)) ? 'flex' : 'none';
+            const modo14Fijo = modoKey === 'lote_14_hojas_56_dobles';
+            ['tipoPatronDoble','tablasDobleSelect','cantidadTablasInput','cantidadHojasInput','colsHoja','rowsHoja'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = modo14Fijo;
+            });
             renderizarSelectoresDoblesVisuales();
 
             let maxFavs = obtenerMaxFavoritas();
@@ -3884,6 +4608,7 @@
                 if (modoKey === '4x4_40_2bloques') totalTablas = 40;
 
                 actualizarOpcionesTablasDoble(totalTablas);
+                if (modoKey === 'lote_14_hojas_56_dobles') document.getElementById('tipoPatronDoble').value = '5_6';
 
                 document.getElementById('cantidadTablasInput').value = totalTablas;
                 document.getElementById('colsHoja').value = config.defaultColsHoja;
