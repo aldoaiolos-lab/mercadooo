@@ -1321,9 +1321,25 @@
                         : [...favsB1Hoja];
                     let setFavoritas = new Set(listaFavsParaEstaTabla);
 
-                    let espaciosCentro2x2 = [5, 6, 9, 10];
-                    let posCentroAzar = espaciosCentro2x2[Math.floor(Math.random() * espaciosCentro2x2.length)];
+                    let llevaDoble = false;
+                    if (tipoPatron !== 'ninguno') {
+                        if (seleccionTabla === 'todas') llevaDoble = true;
+                        else if (seleccionTabla === `ind_${indexTablaAbsoluto}`) llevaDoble = true;
+                    }
 
+                    // Elección aleatoria del espacio central (5, 6, 9 o 10) previniendo colisión con el patrón de dobles si aplica
+                    let espaciosCentro2x2 = [5, 6, 9, 10];
+                    let espaciosValidosCentro = espaciosCentro2x2;
+
+                    if (llevaDoble) {
+                        let sinColision = espaciosCentro2x2.filter(p => !posDoble.includes(p));
+                        if (sinColision.length > 0) {
+                            espaciosValidosCentro = sinColision;
+                        }
+                    }
+                    let posCentroAzar = espaciosValidosCentro[Math.floor(Math.random() * espaciosValidosCentro.length)];
+
+                    // Acomodo estricto de Favoritas (tienen prioridad sobre el mapa)
                     if (listaFavsParaEstaTabla.length > 0) {
                         if (patronAcomodoFavs === 'centro') {
                             let idxCentroPref = parseInt(document.getElementById('selectCartaCentroFav').value) || 0;
@@ -1372,46 +1388,26 @@
                         }
                     }
 
-                    let llevaDoble = false;
-                    if (tipoPatron !== 'ninguno') {
-                        if (seleccionTabla === 'todas') llevaDoble = true;
-                        else if (seleccionTabla === `ind_${indexTablaAbsoluto}`) llevaDoble = true;
-                    }
-
-                    if ((patronAcomodoFavs === 'centro_esquinas' || patronAcomodoFavs === 'centro') && posDoble.includes(posCentroAzar)) {
-                        llevaDoble = false;
-                    }
-
+                    // Inserción de Dobles respetando de forma absoluta las posiciones ocupadas por favoritas
                     if (llevaDoble) {
                         let p1 = posDoble[0];
                         let p2 = posDoble[1];
 
-                        let idxDoble = MazoContinuo.findIndex(c => !setFavoritas.has(c) && !doblesUsadosEnHoja.has(c) && !cartasEnTabla.has(c));
-                        let cartaDoble = idxDoble !== -1 ? MazoContinuo.splice(idxDoble, 1)[0] : imagenesSubidas.find(img => !setFavoritas.has(img) && !doblesUsadosEnHoja.has(img) && !cartasEnTabla.has(img));
+                        // Sólo se aplica si AMBAS casillas requeridas están completamente libres de favoritas
+                        if (nuevaTabla[p1] === null && nuevaTabla[p2] === null) {
+                            let idxDoble = MazoContinuo.findIndex(c => !setFavoritas.has(c) && !doblesUsadosEnHoja.has(c) && !cartasEnTabla.has(c));
+                            let cartaDoble = idxDoble !== -1 ? MazoContinuo.splice(idxDoble, 1)[0] : imagenesSubidas.find(img => !setFavoritas.has(img) && !doblesUsadosEnHoja.has(img) && !cartasEnTabla.has(img));
 
-                        if (cartaDoble) {
-                            doblesUsadosEnHoja.add(cartaDoble);
-
-                            [p1, p2].forEach(pos => {
-                                if (nuevaTabla[pos] !== null) {
-                                    let favDesplazada = nuevaTabla[pos];
-                                    let otrasVacias = [];
-                                    for (let i = 0; i < casillasPorTabla; i++) {
-                                        if (nuevaTabla[i] === null && i !== p1 && i !== p2) otrasVacias.push(i);
-                                    }
-                                    if (otrasVacias.length > 0) {
-                                        let nuevaPos = otrasVacias[Math.floor(Math.random() * otrasVacias.length)];
-                                        nuevaTabla[nuevaPos] = favDesplazada;
-                                    }
-                                }
-                            });
-
-                            nuevaTabla[p1] = cartaDoble;
-                            nuevaTabla[p2] = cartaDoble;
-                            cartasEnTabla.add(cartaDoble);
+                            if (cartaDoble) {
+                                doblesUsadosEnHoja.add(cartaDoble);
+                                nuevaTabla[p1] = cartaDoble;
+                                nuevaTabla[p2] = cartaDoble;
+                                cartasEnTabla.add(cartaDoble);
+                            }
                         }
                     }
 
+                    // Llenado final de casillas vacías restantes
                     for (let c = 0; c < casillasPorTabla; c++) {
                         if (nuevaTabla[c] !== null) continue;
 
