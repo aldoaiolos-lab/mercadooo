@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Generador Coqueto - Lotería Tradicional con Fuentes Especiales</title>
+
+    <!-- Google Fonts para Tipografías Coquetas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@600;800;900&family=Pacifico&display=swap" rel="stylesheet">
+
+    <!-- Librerías de Exportación Oficiales e Independientes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root { 
+            --bg-body: #FFF0F5; 
+            --bg-panel: #FFFFFF; 
+            --bg-card: #FFF8FA;
+            --accent: #FFB6C1; 
+            --accent-hover: #FF69B4; 
+            --accent-soft: #FFE4E1;
+            --text-main: #5C4033; 
+            --text-muted: #8B7355;
+            --border-color: #FFD1DC; 
+            --purple-btn: #B19CD9;
+            --purple-hover: #9370DB;
+            --wa-color: #25D366;
+            --wa-bg: #E8F9EE;
+            --shadow-soft: 0 4px 15px rgba(255, 182, 193, 0.25);
+            --shadow-card: 0 8px 20px rgba(255, 105, 180, 0.12);
+            --circle-size: 120px;
+            --banner-title-size: 32px;
+            --bg-banner-lateral: var(--bg-hoja-color);
+            --color-lineas-internas: #5C4033;
+            --grosor-lineas-internas: 1px;
+            --color-borde-ext: #5C4033;
+
+            /* Variables de Color de Fondo */
+            --bg-hoja-color: #FFFFFF;
+            --bg-tabla-color: #FFFFFF;
+            --bg-casilla-color: #FFFFFF;
+
+            /* Variables para el tamaño de barajas superiores */
+            --top-card-h: 54px;
+            --top-card-w: 37px;
+            --top-card-margin: -9px;
+
+            /* Variable para zoom de imágenes en casillas */
+            --casilla-zoom: 1;
+
+            --bg-hoja-img: none;
+            --bg-hoja-opacity: 0.3;
+            --bg-hoja-size: cover;
+            --bg-hoja-repeat: no-repeat;
+
+            --bg-tabla-img: none;
+            --bg-tabla-opacity: 0.3;
+            --bg-tabla-size: cover;
+            --bg-tabla-repeat: no-repeat;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; 
+            background: var(--bg-body); 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            display: flex; 
+            flex-direction: column;
+            color: var(--text-main); 
+            height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+            position: relative;
+        }
+
+        .top-header {
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFFFFF 100%);
+            border-bottom: 2px solid var(--border-color);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 30;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(255, 182, 193, 0.15);
+        }
+
+        .header-brand h1 {
+            font-size: 15px;
+            margin: 0;
+            font-weight: 800;
+            color: var(--accent-hover);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .contact-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .contact-pill a {
+            color: #128C7E;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--wa-bg);
+            padding: 2px 8px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .contact-pill a:hover {
+            background: #25D366;
+            color: #FFF;
+            transform: translateY(-1px);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cascada-toggle {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-cascada-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 105, 180, 0.35);
+        }
+
+        .btn-cascada-toggle .arrow-icon {
+            transition: transform 0.3s ease;
+            font-size: 10px;
+        }
+
+        .btn-cascada-toggle.open .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        .btn-gen-header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-gen-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 105, 180, 0.45);
+        }
+
+        .btn-pdf-header {
+            background: linear-gradient(135deg, var(--purple-btn) 0%, var(--purple-hover) 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(147, 112, 219, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-pdf-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(147, 112, 219, 0.45);
+        }
+
+        .btn-print-header {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-print-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(23, 162, 184, 0.45);
+        }
+
+        .menu-backdrop {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            width: 100vw;
+            height: calc(100vh - 48px);
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            z-index: 24;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cascada-menu-wrapper {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            right: 0;
+            background: var(--bg-panel);
+            border-bottom: 2.5px solid var(--border-color);
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.2);
+            z-index: 25;
+            max-height: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            overflow: hidden;
+            padding: 0 16px;
+        }
+
+        .cascada-menu-wrapper.open {
+            max-height: 85vh;
+            opacity: 1;
+            pointer-events: auto;
+            padding: 12px 16px 16px 16px;
+            overflow-y: auto;
+        }
+
+        .options-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-hover);
+            color: var(--accent-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border-color: var(--accent-hover);
+            box-shadow: 0 3px 10px rgba(255, 105, 180, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .coquet-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(255, 182, 193, 0.1);
+        }
+
+        .coquet-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.18);
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent-hover);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .form-row label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-main);
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+        }
+
+        .inputs-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .inputs-group span {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        select, input[type="number"], input[type="file"], input[type="color"], input[type="range"], input[type="text"] {
+            padding: 4px 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: var(--text-main);
+            outline: none;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        select { width: 155px; flex-shrink: 0; }
+        select:focus, input:focus { border-color: var(--accent-hover); box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.15); }
+        input[type="number"] { width: 55px; text-align: center; padding: 3px 2px; }
+        input[type="file"] { font-size: 10px; width: 100%; }
+        input[type="color"] { width: 30px; height: 24px; padding: 0; cursor: pointer; border: none; background: none; border-radius: 6px; }
+        input[type="range"] { height: 16px; cursor: pointer; width: 85px; flex-shrink: 0; }
+
+        .favoritas-section-title { font-size: 10px; font-weight: 800; color: var(--accent-hover); margin-top: 2px; }
+        .favoritas-visual-grid {
+            display: flex; gap: 6px; overflow-x: auto; padding: 4px; border: 1px dashed var(--border-color);
+            border-radius: 8px; background: #FFFFFF; max-height: 75px; align-items: center;
+        }
+
+        .fav-thumb-box {
+            position: relative; width: 38px; height: 52px; border-radius: 6px; border: 2px solid #E0E0E0;
+            cursor: pointer; overflow: hidden; flex-shrink: 0; transition: all 0.2s; background: #FAF8F9;
+        }
+        .fav-thumb-box img { width: 100%; height: 100%; object-fit: fill; }
+        .fav-thumb-box.selected { border-color: var(--accent-hover); box-shadow: 0 0 8px rgba(255, 105, 180, 0.5); transform: scale(1.05); }
+
+        .fav-badge {
+            position: absolute; top: 2px; right: 2px; background: var(--accent-hover); color: white;
+            font-size: 9px; font-weight: 800; border-radius: 50%; width: 16px; height: 16px;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tip-badge {
+            background: #FFF0F5; border: 1px dashed var(--accent); border-radius: 8px;
+            padding: 6px 8px; font-size: 10px; color: var(--text-main); display: flex; flex-direction: column; gap: 4px;
+        }
+
+        .btn-aplicar-tip {
+            background: var(--accent); color: white; border: none; padding: 5px 8px; border-radius: 6px;
+            font-size: 10px; font-weight: 800; cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .btn-aplicar-tip:hover { background: var(--accent-hover); transform: scale(1.02); }
+
+        .btn-action-auto {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white;
+            border: none; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+            transition: all 0.2s; text-align: center; width: 100%; box-shadow: var(--shadow-soft);
+        }
+        .btn-action-auto:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3); }
+
+        .workspace {
+            flex-grow: 1; padding: 20px; overflow: auto; display: flex; flex-direction: column;
+            align-items: center; background: var(--bg-body); -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y; z-index: 10;
+        }
+
+        .hoja-wrapper {
+            transition: transform 0.15s ease-out; transform-origin: top center; display: flex;
+            flex-direction: column; align-items: center; gap: 20px;
+        }
+
+        .hoja {
+            background-color: var(--bg-hoja-color); box-shadow: 0 8px 25px rgba(255, 182, 193, 0.3); display: flex;
+            flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 10px;
+            box-sizing: border-box !important; flex-shrink: 0; border-radius: 4px; gap: 8px;
+            position: relative; overflow: hidden !important;
+        }
+
+        .hoja.rendering-pdf { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }
+
+        .hoja::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: var(--bg-hoja-img); background-size: var(--bg-hoja-size);
+            background-repeat: var(--bg-hoja-repeat); background-position: center;
+            opacity: var(--bg-hoja-opacity); z-index: 0; pointer-events: none;
+        }
+
+        .hoja-body-flex {
+            display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+            flex-grow: 1; height: 100%; position: relative; z-index: 1; overflow: hidden;
+        }
+
+        .banner-superior-header {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 20px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF0F5 100%); border: 2.5px solid var(--accent-hover);
+            border-radius: 8px; padding: 6px 20px; box-sizing: border-box; flex-shrink: 0; min-height: 68px;
+            box-shadow: inset 0 0 12px rgba(255, 105, 180, 0.12); position: relative; z-index: 1;
+        }
+
+        .banner-superior-texto {
+            font-size: var(--banner-title-size); font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+            line-height: 1; text-align: center;
+        }
+
+        .font-fredoka { font-family: 'Fredoka', cursive, sans-serif; text-shadow: 1px 1px 0px #FFFFFF, 2px 2px 0px rgba(0, 0, 0, 0.15); }
+
+        .banner-superior-cards { display: flex; align-items: center; padding: 4px 10px; }
+        .banner-superior-cards .barajita-coqueta {
+            height: var(--top-card-h); width: var(--top-card-w); object-fit: fill; border: 2.5px solid #FFFFFF; border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); background: #FFFFFF; transition: transform 0.2s ease;
+            margin-left: var(--top-card-margin); position: relative;
+        }
+        .banner-superior-cards .barajita-coqueta:first-child { margin-left: 0; }
+
+        .banner-columna {
+            height: auto; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; 
+            align-items: stretch;
+            flex-shrink: 0; 
+            background: var(--bg-hoja-color); 
+            border: none; 
+            border-radius: 6px;
+            box-sizing: border-box; 
+            overflow: hidden; 
+            gap: 0px; 
+            padding: 0px; 
+            transition: all 0.2s ease;
+        }
+
+        .banner-bloque-seccion { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 0px; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden;
+            box-sizing: border-box;
+            background: var(--bg-hoja-color);
+        }
+
+        .banner-box { 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+            flex: 1; 
+            background: var(--bg-hoja-color); 
+            border: none; 
+            border-radius: 0px; 
+            box-sizing: border-box; 
+            box-shadow: none; 
+        }
+
+        .banner-box img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: fill; 
+            pointer-events: none; 
+            transition: transform 0.15s ease; 
+        }
+
+        .tablas-contenedor-grid { display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 100%; flex-grow: 1; overflow: hidden; position: relative; }
+
+        .bloque-tablas-inner-wrapper {
+            position: relative;
+            display: grid;
+            box-sizing: border-box;
+            width: max-content;
+            height: max-content;
+        }
+
+        .tabla {
+            display: grid; gap: 0px; box-sizing: border-box; transition: all 0.15s; border-radius: 2px; position: relative; overflow: hidden;
+            background-color: var(--bg-tabla-color);
+        }
+
+        .tabla::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: var(--bg-tabla-img); background-size: var(--bg-tabla-size); background-repeat: var(--bg-tabla-repeat);
+            background-position: center; opacity: var(--bg-tabla-opacity); z-index: 0; pointer-events: none;
+        }
+
+        .casilla { 
+            background-color: var(--bg-casilla-color); 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+            position: relative; 
+            z-index: 1; 
+            border: var(--grosor-lineas-internas) solid var(--color-lineas-internas);
+        }
+        .casilla img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: fill; 
+            pointer-events: none; 
+            transform: scale(var(--casilla-zoom));
+            transition: transform 0.15s ease;
+        }
+
+        @page { margin: 0 !important; size: landscape; }
+        @media print {
+            html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; overflow: hidden !important; }
+            .top-header, .cascada-menu-wrapper, .menu-backdrop { display: none !important; }
+            .workspace { padding: 0 !important; margin: 0 !important; overflow: visible !important; background: white !important; display: block !important; width: 100% !important; height: 100% !important; }
+            .hoja-wrapper { transform: none !important; gap: 0 !important; display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; }
+            .hoja { box-shadow: none !important; margin: 0 auto !important; padding: 4px !important; border: none !important; box-sizing: border-box !important; width: 100vw !important; height: 99vh !important; max-width: 100vw !important; max-height: 99vh !important; page-break-before: avoid !important; page-break-after: always !important; break-after: page !important; page-break-inside: avoid !important; break-inside: avoid !important; overflow: hidden !important; }
+            .hoja:last-child { page-break-after: avoid !important; break-after: avoid !important; }
+        }
+
+        @media (max-width: 768px) {
+            .top-header { flex-wrap: wrap; padding: 6px 10px; }
+            .contact-pill { display: none; }
+            .tab-btn { font-size: 10px; padding: 5px 10px; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .cascada-menu-wrapper { top: 75px; }
+            .menu-backdrop { top: 75px; height: calc(100vh - 75px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER PRINCIPAL -->
+    <div class="top-header">
+        <div class="header-brand">
+            <h1>🎀 Lotería Coqueta ✨</h1>
+        </div>
+
+        <div class="contact-pill">
+            <span class="author-name">ALDO MISAEL SALAZAR MUÑOZ</span>
+            <a href="https://wa.me/528117989096" target="_blank" title="Enviar mensaje por WhatsApp">
+                📲 WhatsApp: 8117989096
+            </a>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-gen-header" onclick="ejecutarGeneracionTablas()">🎲 Generar Nueva</button>
+            <button id="btnDescargarPng" onclick="descargarPNG()">🖼️ Descargar PNG</button>
+            <button class="btn-print-header" onclick="imprimirDirecto()">🖨️ Imprimir</button>
+            <button class="btn-pdf-header" id="btnDescargarPdf" onclick="descargarPDF()">📥 Descargar PDF</button>
+            <button class="btn-cascada-toggle" id="toggleMenuBtn" onclick="toggleCascadaMenu()">
+                ⚙️ Opciones
+                <span class="arrow-icon">▼</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="menu-backdrop" id="menuBackdrop" onclick="cerrarCascadaMenu()"></div>
+
+    <!-- MENÚ FLOTANTE TIPO OVERLAY -->
+    <div class="cascada-menu-wrapper" id="cascadaMenu">
+        
+        <div class="options-tabs-bar">
+            <button class="tab-btn active" id="tabBtn1" onclick="cambiarTabMenu('tab1')">⚡ 1. Mazo, Tablas y Papel</button>
+            <button class="tab-btn" id="tabBtn2" onclick="cambiarTabMenu('tab2')">🖼️ 2. Banners y Favoritas</button>
+            <button class="tab-btn" id="tabBtn3" onclick="cambiarTabMenu('tab3')">🎨 3. Medidas, Fondo y Zoom</button>
+        </div>
+
+        <!-- PESTAÑA 1 -->
+        <div class="tab-content active" id="tabContent1">
+            <div class="coquet-card">
+                <div class="card-title">🌸 1. Mazo de Fotos</div>
+                <div class="form-row">
+                    <input type="file" id="fileUpload" multiple accept="image/*" onchange="cargarImagenes(this)">
+                </div>
+                <span id="contadorFotos" style="font-size: 10px; color: var(--text-muted); font-weight: 700;">0 fotos cargadas</span>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">⚡ 2. Llenado y Dobles</div>
+                <div class="form-row">
+                    <label>Modo Lotería:</label>
+                    <select id="presetModo" onchange="cambiarModoPreset()">
+                        <option value="4x4_8_2banner" selected>4x4 | 8 Tablas (2 Bloques de 4 Horizontal)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>Patrón de Doble:</label>
+                    <select id="tipoPatronDoble" onchange="ejecutarGeneracionTablas()">
+                        <option value="ninguno" selected>Sin Dobles</option>
+                        <option value="5_6">Doble Centro Horizontal (Pos. 5 y 6)</option>
+                        <option value="5_10">Doble Diagonal Centro (Pos. 5 y 10)</option>
+                        <option value="6_9">Doble Diagonal Cruzada (Pos. 6 y 9)</option>
+                        <option value="0_15">4x4 | Pos. 0 y 15 (Esquinas Diagonal \)</option>
+                        <option value="3_12">4x4 | Pos. 3 y 12 (Esquinas Diagonal /)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Aplicar Doble en:</label>
+                    <select id="tablasDobleSelect" onchange="ejecutarGeneracionTablas()">
+                    </select>
+                </div>
+                <div class="form-row" style="margin-top: 4px;">
+                    <label><b>Total Tablas a crear:</b></label>
+                    <input type="number" id="cantidadTablasInput" value="8" min="1" max="1000" onchange="alCambiarCantidadTablasDirecta()">
+                </div>
+                <button class="btn-action-auto" onclick="ejecutarGeneracionTablas()">🎲 Generar Combinación Nueva</button>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">📄 3. Papel y Acomodo en Hoja</div>
+                <div class="form-row" style="background: #FFF0F5; padding: 4px 6px; border-radius: 6px; border: 1.5px dashed var(--accent);">
+                    <label style="color: var(--accent-hover); font-weight: 800;"><b>📄 Cantidad de Hojas:</b></label>
+                    <input type="number" id="cantidadHojasInput" value="1" min="1" max="100" style="width: 60px; font-weight: 800;" onchange="alCambiarCantidadHojas()">
+                </div>
+                <div class="form-row">
+                    <label>Papel:</label>
+                    <select id="tipoPapel" onchange="aplicarSugerenciaAuto()">
+                        <option value="carta">Carta (Máquina)</option>
+                        <option value="oficio">Oficio</option>
+                        <option value="tabloide" selected>Tabloide</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Orientación:</label>
+                    <select id="orientacion" onchange="aplicarSugerenciaAuto()">
+                        <option value="portrait">Vertical 📄</option>
+                        <option value="landscape" selected>Horizontal 📑</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Tablas / Hoja (Cols x Filas):</label>
+                    <div class="inputs-group">
+                        <input type="number" id="colsHoja" value="4" min="1" max="30" title="Cols de Tablas" onchange="alCambiarDimensionesHojaManual()">
+                        <span>x</span>
+                        <input type="number" id="rowsHoja" value="2" min="1" max="30" title="Filas de Tablas" onchange="alCambiarDimensionesHojaManual()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA 2 -->
+        <div class="tab-content" id="tabContent2">
+            <div class="coquet-card" style="border-color: var(--accent-hover); background: #fff0f7; grid-column: span 2;">
+                <div class="card-title">🖼️ 4. Estilo de Banner, Letras y Cartas Favoritas</div>
+                
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 230px; display: flex; flex-direction: column; gap: 6px;">
+                        <div class="form-row">
+                            <label><b>Habilitar Banners Laterales:</b></label>
+                            <input type="checkbox" id="activarBanner" checked onchange="toggleBannerOptions();" style="cursor: pointer; width: 16px; height: 16px;">
+                        </div>
+                        <div id="bannerControls" style="display: flex; flex-direction: column; gap: 6px;">
+                            
+                            <div class="form-row">
+                                <label>Ubicación Banner:</label>
+                                <select id="posicionBanner" onchange="actualizarUbicacionBanner()">
+                                    <option value="top">Superior (Encabezado)</option>
+                                    <option value="left" selected>Lateral Izquierda (Imagen Banner Subida)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row" style="background: #fff; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border-color);">
+                                <label>Mostrar Borde en Banner:</label>
+                                <input type="checkbox" id="bordeBannerCheck" onchange="actualizarEstilosCoquetos()" style="cursor: pointer; width: 16px; height: 16px;">
+                            </div>
+
+                            <div id="rowTextoEncabezado" style="display: none; flex-direction: column; gap: 6px; background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color);">
+                                <div class="form-row">
+                                    <label>Palabra Banner:</label>
+                                    <input type="text" id="textoPalabraBanner" value="PREFERIDAS" style="width: 100px;" oninput="actualizarAcomodoManual()">
+                                </div>
+                                <div class="form-row">
+                                    <label>Tamaño Texto Banner (<b id="valTamanoTextoBanner">32 px</b>):</label>
+                                    <input type="range" id="sliderTamanoTextoBanner" min="12" max="60" value="32" oninput="actualizarSliderTextoBanner(this.value)">
+                                </div>
+                                <div class="form-row">
+                                    <label>Color de Texto:</label>
+                                    <input type="color" id="colorTextoBanner" value="#111111" onchange="actualizarAcomodoManual()">
+                                </div>
+                            </div>
+
+                            <div id="wrapperBannersLateralesControls" style="display: flex; flex-direction: column; gap: 6px;">
+                                <div id="wrapperB1BannersControl" style="display: flex; background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); flex-direction: column; gap: 4px;">
+                                    <div class="form-row">
+                                        <label style="color: var(--accent-hover);"><b>Bloque 1 (Arriba):</b> Cantidad</label>
+                                        <select id="numBannersB1" onchange="actualizarInputsBannersBloque(1)" style="width: 55px;">
+                                            <option value="1" selected>1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                        </select>
+                                    </div>
+                                    <div id="containerBannersB1Inputs" style="display: flex; flex-direction: column; gap: 4px;"></div>
+                                </div>
+
+                                <div id="wrapperB2BannersControl" style="display: flex; background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); flex-direction: column; gap: 4px;">
+                                    <div class="form-row">
+                                        <label style="color: var(--accent-hover);"><b>Bloque 2 (Abajo):</b> Cantidad</label>
+                                        <select id="numBannersB2" onchange="actualizarInputsBannersBloque(2)" style="width: 55px;">
+                                            <option value="1" selected>1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                        </select>
+                                    </div>
+                                    <div id="containerBannersB2Inputs" style="display: flex; flex-direction: column; gap: 4px;"></div>
+                                </div>
+
+                                <div class="form-row">
+                                    <label>Ancho Banner (<b id="valAnchoBanner">5 cm</b>):</label>
+                                    <input type="range" id="sliderAnchoBanner" min="2" max="12" step="0.5" value="5" oninput="actualizarSliderBanner(this.value)">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div style="flex: 1.5; min-width: 260px; display: flex; flex-direction: column; gap: 6px; border-left: 1px dashed var(--border-color); padding-left: 10px;">
+                        
+                        <div id="wrapperFavsBloque1">
+                            <span class="favoritas-section-title" id="titleFavsB1">⭐ Favoritas Bloque 1 (Arriba):</span>
+                            <div class="favoritas-visual-grid" id="gridFavoritasVisualB1">
+                                <span style="font-size: 10px; color: var(--text-muted); padding: 6px;">Carga tus fotos primero ✨</span>
+                            </div>
+                        </div>
+
+                        <div id="wrapperFavsBloque2">
+                            <span class="favoritas-section-title">⭐ Favoritas Bloque 2 (Abajo):</span>
+                            <div class="favoritas-visual-grid" id="gridFavoritasVisualB2">
+                                <span style="font-size: 10px; color: var(--text-muted); padding: 6px;">Carga tus fotos primero ✨</span>
+                            </div>
+                        </div>
+
+                        <div style="background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; margin-top: 2px;">
+                            <div class="form-row">
+                                <label style="font-weight:800; color:var(--text-main);">Acomodo en Tabla:</label>
+                                <select id="patronAcomodoFavoritas" onchange="alCambiarPatronAcomodo()" style="width: 150px;">
+                                    <option value="aleatorio">🎲 Aleatorio</option>
+                                    <option value="centro" selected>🎯 Centro Aleatorio (1 Fav en 5, 6, 9 o 10)</option>
+                                    <option value="centro_esquinas">📌 1 Centro + 4 Esquinas (5 Favs)</option>
+                                </select>
+                            </div>
+
+                            <div id="wrapperSeleccionCentro" style="display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px dashed var(--border-color);">
+                                <div class="form-row">
+                                    <label style="color: var(--accent-hover); font-weight: 800;">¿Cuál favorita va al centro?:</label>
+                                    <select id="selectCartaCentroFav" onchange="ejecutarGeneracionTablas()" style="width: 140px;">
+                                    </select>
+                                </div>
+                                <span style="font-size: 9px; color: var(--text-muted);">
+                                    La favorita que elijas se colocará aleatoriamente dentro del bloque central 2x2 (casillas 5, 6, 9 o 10).
+                                </span>
+                            </div>
+                        </div>
+
+                        <button class="btn-aplicar-tip" onclick="limpiarFavoritasSeleccionadas()" style="margin-top: 2px;">🧹 Limpiar Favoritas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA 3 -->
+        <div class="tab-content" id="tabContent3">
+            <div class="coquet-card">
+                <div class="card-title">📐 5. Tamaño de Tablas</div>
+                <div class="form-row">
+                    <label>Medidas (Ancho x Alto cm):</label>
+                    <div class="inputs-group">
+                        <input type="number" id="anchoTabla" value="8.5" step="0.1" title="Ancho (cm)" onchange="actualizarDimensionesTablas()">
+                        <span>x</span>
+                        <input type="number" id="altoTabla" value="13.5" step="0.1" title="Alto (cm)" onchange="actualizarDimensionesTablas()">
+                    </div>
+                </div>
+                <div class="tip-badge">
+                    <span>💡 <b id="textoTipGrid">Acomodo (4 col x 2 fil):</b> <span id="textoTipMedida">8.5cm x 13.5cm c/u</span></span>
+                    <button class="btn-aplicar-tip" onclick="aplicarSugerenciaAuto()">✨ Aplicar Medida Sugerida</button>
+                </div>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">🎨 6. Estilos, Bordes y Fondos</div>
+                
+                <div style="background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px;">
+                    <div class="form-row">
+                        <label style="color: var(--accent-hover); font-weight: 800;"><b>📄 Fondo de Hoja (Imagen):</b></label>
+                        <input type="file" id="uploadFondoHoja" accept="image/*" onchange="cargarImagenFondoHoja(this)">
+                    </div>
+                    <div class="form-row">
+                        <label>Color Fondo Hoja:</label>
+                        <input type="color" id="colorFondoHoja" value="#FFFFFF" onchange="actualizarEstilosCoquetos()">
+                    </div>
+                </div>
+
+                <div style="background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+                    <div class="form-row">
+                        <label style="color: var(--accent-hover); font-weight: 800;"><b>🔲 Fondo de Tabla (Imagen):</b></label>
+                        <input type="file" id="uploadFondoTabla" accept="image/*" onchange="cargarImagenFondoTabla(this)">
+                    </div>
+                    <div class="form-row">
+                        <label>Color Fondo Tabla:</label>
+                        <input type="color" id="colorFondoTabla" value="#FFFFFF" onchange="actualizarEstilosCoquetos()">
+                    </div>
+                    <div class="form-row">
+                        <label>Color Fondo Casillas:</label>
+                        <input type="color" id="colorFondoCasilla" value="#FFFFFF" onchange="actualizarEstilosCoquetos()">
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top: 6px;">
+                    <label>Grosor Borde Ext. (<b id="valGrosor">3px</b>):</label>
+                    <input type="range" id="grosorBorde" min="1" max="10" value="3" oninput="actualizarEstilosCoquetos()">
+                </div>
+                <div class="form-row">
+                    <label>Esquinas Redondeadas (<b id="valRadioEsquinas">12px</b>):</label>
+                    <input type="range" id="radioBordeTabla" min="0" max="35" value="12" oninput="actualizarEstilosCoquetos()">
+                </div>
+
+                <div class="form-row">
+                    <label>Separador Horiz. X (<b id="valGapX">2 mm</b>):</label>
+                    <input type="range" id="gapTablasX" min="0" max="30" value="2" oninput="actualizarSeparadores()">
+                </div>
+                <div class="form-row">
+                    <label>Separador Vert. Y (<b id="valGapY">2 mm</b>):</label>
+                    <input type="range" id="gapTablasY" min="0" max="30" value="2" oninput="actualizarSeparadores()">
+                </div>
+
+                <div class="form-row">
+                    <label>Color Borde Ext.:</label>
+                    <input type="color" id="colorBorde" value="#5C4033" onchange="actualizarEstilosCoquetos()">
+                    <label style="margin-left:4px;">Color Líneas Int.:</label>
+                    <input type="color" id="colorLineasInternas" value="#5C4033" onchange="actualizarEstilosCoquetos()">
+                </div>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">🔍 7. Vista y Zoom</div>
+                <div class="form-row">
+                    <label>Zoom Vista (<b id="valZoom">50%</b>):</label>
+                    <input type="range" id="zoomRange" min="20" max="100" value="50" oninput="aplicarZoom(this.value)">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace" id="workspace">
+        <div class="hoja-wrapper" id="hojaWrapper"></div>
+    </div>
+
+    <script>
+        let imagenesSubidas = [];
+        let estructurasTablas = []; 
+        let sugerenciaActual = { ancho: 8.5, alto: 13.5 };
+        
+        let imagenFondoHojaUrl = null;
+        let imagenFondoTablaUrl = null;
+        
+        let bannersPorHojaB1 = { 1: Array(7).fill(null) };
+        let bannersPorHojaB2 = { 1: Array(7).fill(null) };
+        
+        let escalaBannersPorHojaB1 = { 1: Array(7).fill(100) };
+        let escalaBannersPorHojaB2 = { 1: Array(7).fill(100) };
+
+        let listaFavoritasPorHojaB1 = { 1: [] };
+        let listaFavoritasPorHojaB2 = { 1: [] };
+
+        const CONFIG_PRESETS = {
+            '4x4_8_2banner': { cols: 4, rows: 4, tablasPorBloque: 8, barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape' }
+        };
+
+        const MEDIDAS_PAPEL = {
+            carta: { w: 21.59, h: 27.94 },
+            oficio: { w: 21.59, h: 35.56 },
+            tabloide: { w: 27.94, h: 43.18 }
+        };
+
+        function toggleCascadaMenu() {
+            const menu = document.getElementById('cascadaMenu');
+            const btn = document.getElementById('toggleMenuBtn');
+            const backdrop = document.getElementById('menuBackdrop');
+            menu.classList.toggle('open');
+            btn.classList.toggle('open');
+            backdrop.classList.toggle('open');
+        }
+
+        function cerrarCascadaMenu() {
+            document.getElementById('cascadaMenu').classList.remove('open');
+            document.getElementById('toggleMenuBtn').classList.remove('open');
+            document.getElementById('menuBackdrop').classList.remove('open');
+        }
+
+        function cambiarTabMenu(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabId === 'tab1') {
+                document.getElementById('tabBtn1').classList.add('active');
+                document.getElementById('tabContent1').classList.add('active');
+            } else if (tabId === 'tab2') {
+                document.getElementById('tabBtn2').classList.add('active');
+                document.getElementById('tabContent2').classList.add('active');
+            } else if (tabId === 'tab3') {
+                document.getElementById('tabBtn3').classList.add('active');
+                document.getElementById('tabContent3').classList.add('active');
+            }
+        }
+
+        function alCambiarCantidadHojas() {
+            let numHojas = parseInt(document.getElementById('cantidadHojasInput').value) || 1;
+            if (numHojas < 1) { numHojas = 1; document.getElementById('cantidadHojasInput').value = 1; }
+            document.getElementById('cantidadTablasInput').value = numHojas * 8;
+            ejecutarGeneracionTablas();
+        }
+
+        function alCambiarCantidadTablasDirecta() {
+            let totalTablas = parseInt(document.getElementById('cantidadTablasInput').value) || 8;
+            let numHojas = Math.max(1, Math.ceil(totalTablas / 8));
+            document.getElementById('cantidadHojasInput').value = numHojas;
+            ejecutarGeneracionTablas();
+        }
+
+        function alCambiarDimensionesHojaManual() {
+            let numHojas = parseInt(document.getElementById('cantidadHojasInput').value) || 1;
+            document.getElementById('cantidadTablasInput').value = 8 * numHojas;
+            actualizarAcomodoManual();
+        }
+
+        function toggleBannerOptions() {
+            const activo = document.getElementById('activarBanner').checked;
+            document.getElementById('bannerControls').style.display = activo ? 'flex' : 'none';
+            aplicarSugerenciaAuto();
+        }
+
+        function alCambiarPatronAcomodo() {
+            actualizarVisibilidadOpcionesCentro();
+            actualizarUbicacionBanner();
+            ejecutarGeneracionTablas();
+        }
+
+        function actualizarUbicacionBanner() {
+            const pos = document.getElementById('posicionBanner').value;
+            const wrapperLaterales = document.getElementById('wrapperBannersLateralesControls');
+            const wrapperB1 = document.getElementById('wrapperB1BannersControl');
+            const wrapperB2 = document.getElementById('wrapperB2BannersControl');
+            const rowTexto = document.getElementById('rowTextoEncabezado');
+
+            if (pos === 'top') {
+                wrapperLaterales.style.display = 'none';
+                rowTexto.style.display = 'flex';
+            } else {
+                wrapperLaterales.style.display = 'flex';
+                rowTexto.style.display = 'none';
+                wrapperB1.style.display = 'flex';
+                wrapperB2.style.display = 'flex';
+                actualizarInputsBannersBloque(1);
+                actualizarInputsBannersBloque(2);
+            }
+            aplicarSugerenciaAuto();
+        }
+
+        function cargarImagenFondoHoja(input) {
+            if (input.files && input.files[0]) {
+                imagenFondoHojaUrl = URL.createObjectURL(input.files[0]);
+                actualizarEstilosCoquetos();
+            }
+        }
+
+        function cargarImagenFondoTabla(input) {
+            if (input.files && input.files[0]) {
+                imagenFondoTablaUrl = URL.createObjectURL(input.files[0]);
+                actualizarEstilosCoquetos();
+            }
+        }
+
+        function actualizarInputsBannersBloque(numBloque) {
+            const count = parseInt(document.getElementById(numBloque === 1 ? 'numBannersB1' : 'numBannersB2').value) || 1;
+            const container = document.getElementById(numBloque === 1 ? 'containerBannersB1Inputs' : 'containerBannersB2Inputs');
+            container.innerHTML = '';
+
+            let dict = (numBloque === 1) ? bannersPorHojaB1 : bannersPorHojaB2;
+            let escalaDict = (numBloque === 1) ? escalaBannersPorHojaB1 : escalaBannersPorHojaB2;
+
+            if (!dict[1]) dict[1] = Array(7).fill(null);
+            if (!escalaDict[1]) escalaDict[1] = Array(7).fill(100);
+
+            for (let i = 0; i < count; i++) {
+                let div = document.createElement('div');
+                div.style.cssText = 'display: flex; flex-direction: column; gap: 3px; background: #FAF8F9; padding: 5px; border-radius: 6px; border: 1px solid var(--border-color);';
+                
+                let hasFile = dict[1][i] !== null;
+
+                div.innerHTML = `
+                    <div class="form-row" style="align-items: center;">
+                        <label style="font-size:9px;">B${numBloque} - Foto ${i+1}:</label>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            ${hasFile ? '<span style="font-size:9px; color:#28a745; font-weight:800;">✓ Subida</span>' : ''}
+                            <input type="file" accept="image/*" onchange="cargarBannerBloqueSlot(this, ${numBloque}, ${i})" style="width:110px;">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+            actualizarAcomodoManual();
+        }
+
+        function cargarBannerBloqueSlot(input, numBloque, slotIndex) {
+            if (input.files && input.files[0]) {
+                let url = URL.createObjectURL(input.files[0]);
+                if (numBloque === 1) {
+                    if (!bannersPorHojaB1[1]) bannersPorHojaB1[1] = Array(7).fill(null);
+                    bannersPorHojaB1[1][slotIndex] = url;
+                } else {
+                    if (!bannersPorHojaB2[1]) bannersPorHojaB2[1] = Array(7).fill(null);
+                    bannersPorHojaB2[1][slotIndex] = url;
+                }
+                actualizarInputsBannersBloque(1);
+                actualizarInputsBannersBloque(2);
+                actualizarAcomodoManual();
+            }
+        }
+
+        function actualizarSliderBanner(val) {
+            document.getElementById('valAnchoBanner').innerText = val + ' cm';
+            aplicarSugerenciaAuto();
+        }
+
+        function obtenerFavsActuales(numBloque) {
+            let dict = (numBloque === 1) ? listaFavoritasPorHojaB1 : listaFavoritasPorHojaB2;
+            if (!dict[1]) dict[1] = [];
+            return dict[1];
+        }
+
+        function actualizarVisibilidadOpcionesCentro() {
+            const patronFavs = document.getElementById('patronAcomodoFavoritas').value;
+            const wrapperCentro = document.getElementById('wrapperSeleccionCentro');
+            const selectCentro = document.getElementById('selectCartaCentroFav');
+            let favsB1 = obtenerFavsActuales(1);
+
+            if ((patronFavs === 'centro_esquinas' && favsB1.length >= 5) || (patronFavs === 'centro' && favsB1.length >= 1)) {
+                wrapperCentro.style.display = 'flex';
+                let valGuardado = selectCentro.value;
+                selectCentro.innerHTML = '';
+
+                let maxOptions = (patronFavs === 'centro') ? favsB1.length : Math.min(5, favsB1.length);
+                favsB1.slice(0, maxOptions).forEach((favIdx, position) => {
+                    let opt = document.createElement('option');
+                    opt.value = position;
+                    opt.innerText = `★${position + 1} (Foto ${favIdx + 1})`;
+                    selectCentro.appendChild(opt);
+                });
+
+                if (valGuardado !== "" && parseInt(valGuardado) < maxOptions) {
+                    selectCentro.value = valGuardado;
+                }
+            } else {
+                wrapperCentro.style.display = 'none';
+            }
+        }
+
+        function renderizarGaleriaFavoritasVisuales() {
+            const gridB1 = document.getElementById('gridFavoritasVisualB1');
+            const gridB2 = document.getElementById('gridFavoritasVisualB2');
+
+            if (imagenesSubidas.length === 0) {
+                gridB1.innerHTML = '<span style="font-size: 10px; color: var(--text-muted); padding: 6px;">Carga tus fotos primero ✨</span>';
+                gridB2.innerHTML = '<span style="font-size: 10px; color: var(--text-muted); padding: 6px;">Carga tus fotos primero ✨</span>';
+                return;
+            }
+
+            renderGridEspecifico(gridB1, obtenerFavsActuales(1), 1, 8, imagenesSubidas);
+            renderGridEspecifico(gridB2, obtenerFavsActuales(2), 2, 8, imagenesSubidas);
+
+            actualizarVisibilidadOpcionesCentro();
+        }
+
+        function renderGridEspecifico(container, listaFavs, numBloque, maxLimit, mazoActual) {
+            container.innerHTML = '';
+            mazoActual.forEach((url, idx) => {
+                const box = document.createElement('div');
+                box.className = 'fav-thumb-box';
+                
+                let indexFav = listaFavs.indexOf(idx);
+                if (indexFav !== -1) {
+                    box.classList.add('selected');
+                    box.innerHTML = `<img src="${url}"><div class="fav-badge">★${indexFav + 1}</div>`;
+                } else {
+                    box.innerHTML = `<img src="${url}">`;
+                }
+
+                box.onclick = () => seleccionarFavoritaClick(idx, numBloque, maxLimit);
+                container.appendChild(box);
+            });
+        }
+
+        function seleccionarFavoritaClick(idx, numBloque, maxLimit) {
+            let lista = obtenerFavsActuales(numBloque);
+
+            let pos = lista.indexOf(idx);
+            if (pos !== -1) {
+                lista.splice(pos, 1);
+            } else {
+                if (lista.length >= maxLimit) {
+                    alert(`Solo puedes elegir hasta ${maxLimit} cartas favoritas. 🌸`);
+                    return;
+                }
+                lista.push(idx);
+            }
+
+            renderizarGaleriaFavoritasVisuales();
+            ejecutarGeneracionTablas();
+        }
+
+        function limpiarFavoritasSeleccionadas() {
+            listaFavoritasPorHojaB1[1] = [];
+            listaFavoritasPorHojaB2[1] = [];
+            renderizarGaleriaFavoritasVisuales();
+            ejecutarGeneracionTablas();
+        }
+
+        function aplicarZoom(val) {
+            document.getElementById('valZoom').innerText = val + '%';
+            const wrapper = document.getElementById('hojaWrapper');
+            if (wrapper) wrapper.style.transform = `scale(${val / 100})`;
+        }
+
+        function cargarImagenes(input) {
+            if (!input.files || input.files.length === 0) return;
+            imagenesSubidas = [];
+            listaFavoritasPorHojaB1 = { 1: [] };
+            listaFavoritasPorHojaB2 = { 1: [] };
+            bannersPorHojaB1 = { 1: Array(7).fill(null) };
+            bannersPorHojaB2 = { 1: Array(7).fill(null) };
+
+            Array.from(input.files).forEach((archivo) => {
+                let url = URL.createObjectURL(archivo);
+                imagenesSubidas.push(url);
+            });
+
+            document.getElementById('contadorFotos').innerText = `${imagenesSubidas.length} fotos cargadas`;
+            renderizarGaleriaFavoritasVisuales();
+            actualizarInputsBannersBloque(1);
+            actualizarInputsBannersBloque(2);
+            ejecutarGeneracionTablas();
+        }
+
+        function actualizarOpcionesTablasDoble(totalTablas) {
+            const select = document.getElementById('tablasDobleSelect');
+            if (!select) return;
+            select.innerHTML = '';
+
+            let optTodas = document.createElement('option');
+            optTodas.value = 'todas';
+            optTodas.innerText = `Todas (${totalTablas} Tablas)`;
+            select.appendChild(optTodas);
+
+            for (let i = 0; i < totalTablas; i++) {
+                let optInd = document.createElement('option');
+                optInd.value = `ind_${i}`;
+                optInd.innerText = `Solo Tabla ${i+1}`;
+                select.appendChild(optInd);
+            }
+        }
+
+        function obtenerPosicionesDoble(tipoPatron) {
+            if (tipoPatron === '5_10') return [5, 10]; 
+            if (tipoPatron === '6_9') return [6, 9];
+            if (tipoPatron === '0_15') return [0, 15];
+            if (tipoPatron === '3_12') return [3, 12];
+            return [5, 6];
+        }
+
+        function ejecutarGeneracionTablas() {
+            if (imagenesSubidas.length === 0) return;
+
+            let totalTablasRequeridas = parseInt(document.getElementById('cantidadTablasInput').value) || 8;
+            const casillasPorTabla = 16;
+
+            if (imagenesSubidas.length < casillasPorTabla) {
+                alert(`Necesitas al menos ${casillasPorTabla} imágenes diferentes en tu mazo. 🌸`);
+                return;
+            }
+
+            const tipoPatron = document.getElementById('tipoPatronDoble').value;
+            const seleccionTabla = document.getElementById('tablasDobleSelect').value;
+            const posDoble = obtenerPosicionesDoble(tipoPatron);
+            const patronAcomodoFavs = document.getElementById('patronAcomodoFavoritas').value;
+
+            estructurasTablas = [];
+            let totalHojas = Math.max(1, Math.ceil(totalTablasRequeridas / 8));
+
+            for (let h = 0; h < totalHojas; h++) {
+                let favsB1Hoja = (listaFavoritasPorHojaB1[1] || []).map(idx => imagenesSubidas[idx]).filter(Boolean);
+                let favsB2Hoja = (listaFavoritasPorHojaB2[1] || []).map(idx => imagenesSubidas[idx]).filter(Boolean);
+
+                let tablasEnEstaHoja = Math.min(8, totalTablasRequeridas - estructurasTablas.length);
+
+                function crearMazoContinuoHoja(tablasCount) {
+                    let totalCelulas = tablasCount * casillasPorTabla;
+                    let numImgs = Math.max(1, imagenesSubidas.length);
+                    let barajasNeeded = Math.max(5, Math.ceil(totalCelulas / numImgs) + 2);
+                    
+                    let mazo = [];
+                    for (let b = 0; b < barajasNeeded; b++) {
+                        let barajaUnica = [...imagenesSubidas];
+                        for (let i = barajaUnica.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [barajaUnica[i], barajaUnica[j]] = [barajaUnica[j], barajaUnica[i]];
+                        }
+                        mazo.push(...barajaUnica);
+                    }
+                    return mazo;
+                }
+
+                let MazoContinuo = crearMazoContinuoHoja(tablasEnEstaHoja);
+                let doblesUsadosEnHoja = new Set();
+
+                for (let t = 0; t < tablasEnEstaHoja; t++) {
+                    if (t === 4) {
+                        MazoContinuo = crearMazoContinuoHoja(tablasEnEstaHoja);
+                        doblesUsadosEnHoja = new Set();
+                    }
+
+                    let indexTablaAbsoluto = estructurasTablas.length;
+                    let nuevaTabla = new Array(casillasPorTabla).fill(null);
+                    let cartasEnTabla = new Set();
+
+                    let listaFavsParaEstaTabla = (t >= 4) 
+                        ? ((favsB2Hoja.length > 0) ? [...favsB2Hoja] : [...favsB1Hoja]) 
+                        : [...favsB1Hoja];
+                    let setFavoritas = new Set(listaFavsParaEstaTabla);
+
+                    let espaciosCentro2x2 = [5, 6, 9, 10];
+                    let posCentroAzar = espaciosCentro2x2[Math.floor(Math.random() * espaciosCentro2x2.length)];
+
+                    if (listaFavsParaEstaTabla.length > 0) {
+                        if (patronAcomodoFavs === 'centro') {
+                            let idxCentroPref = parseInt(document.getElementById('selectCartaCentroFav').value) || 0;
+                            let cartaCentro = listaFavsParaEstaTabla[idxCentroPref] || listaFavsParaEstaTabla[0];
+                            nuevaTabla[posCentroAzar] = cartaCentro;
+                            cartasEnTabla.add(cartaCentro);
+
+                            let favsRestantes = listaFavsParaEstaTabla.filter((_, idx) => idx !== idxCentroPref);
+                            favsRestantes.forEach(favImg => {
+                                let vacias = [];
+                                for (let i = 0; i < casillasPorTabla; i++) {
+                                    if (nuevaTabla[i] === null) vacias.push(i);
+                                }
+                                if (vacias.length > 0) {
+                                    let azarPos = vacias[Math.floor(Math.random() * vacias.length)];
+                                    nuevaTabla[azarPos] = favImg;
+                                    cartasEnTabla.add(favImg);
+                                }
+                            });
+                        } else if (patronAcomodoFavs === 'centro_esquinas' && listaFavsParaEstaTabla.length >= 5) {
+                            let idxCentroPref = parseInt(document.getElementById('selectCartaCentroFav').value) || 0;
+                            let cartaCentro = listaFavsParaEstaTabla[idxCentroPref] || listaFavsParaEstaTabla[0];
+                            let cartasEsquinas = listaFavsParaEstaTabla.filter((_, idx) => idx !== idxCentroPref).slice(0, 4);
+
+                            nuevaTabla[posCentroAzar] = cartaCentro;
+                            cartasEnTabla.add(cartaCentro);
+
+                            let posEsquinas = [0, 3, 12, 15];
+                            cartasEsquinas.forEach((cartaEsq, i) => {
+                                let p = posEsquinas[i];
+                                nuevaTabla[p] = cartaEsq;
+                                cartasEnTabla.add(cartaEsq);
+                            });
+                        } else {
+                            listaFavsParaEstaTabla.forEach(favImg => {
+                                let vacias = [];
+                                for (let i = 0; i < casillasPorTabla; i++) {
+                                    if (nuevaTabla[i] === null) vacias.push(i);
+                                }
+                                if (vacias.length > 0) {
+                                    let azarPos = vacias[Math.floor(Math.random() * vacias.length)];
+                                    nuevaTabla[azarPos] = favImg;
+                                    cartasEnTabla.add(favImg);
+                                }
+                            });
+                        }
+                    }
+
+                    let llevaDoble = false;
+                    if (tipoPatron !== 'ninguno') {
+                        if (seleccionTabla === 'todas') llevaDoble = true;
+                        else if (seleccionTabla === `ind_${indexTablaAbsoluto}`) llevaDoble = true;
+                    }
+
+                    if ((patronAcomodoFavs === 'centro_esquinas' || patronAcomodoFavs === 'centro') && posDoble.includes(posCentroAzar)) {
+                        llevaDoble = false;
+                    }
+
+                    if (llevaDoble) {
+                        let p1 = posDoble[0];
+                        let p2 = posDoble[1];
+
+                        let idxDoble = MazoContinuo.findIndex(c => !setFavoritas.has(c) && !doblesUsadosEnHoja.has(c) && !cartasEnTabla.has(c));
+                        let cartaDoble = idxDoble !== -1 ? MazoContinuo.splice(idxDoble, 1)[0] : imagenesSubidas.find(img => !setFavoritas.has(img) && !doblesUsadosEnHoja.has(img) && !cartasEnTabla.has(img));
+
+                        if (cartaDoble) {
+                            doblesUsadosEnHoja.add(cartaDoble);
+
+                            [p1, p2].forEach(pos => {
+                                if (nuevaTabla[pos] !== null) {
+                                    let favDesplazada = nuevaTabla[pos];
+                                    let otrasVacias = [];
+                                    for (let i = 0; i < casillasPorTabla; i++) {
+                                        if (nuevaTabla[i] === null && i !== p1 && i !== p2) otrasVacias.push(i);
+                                    }
+                                    if (otrasVacias.length > 0) {
+                                        let nuevaPos = otrasVacias[Math.floor(Math.random() * otrasVacias.length)];
+                                        nuevaTabla[nuevaPos] = favDesplazada;
+                                    }
+                                }
+                            });
+
+                            nuevaTabla[p1] = cartaDoble;
+                            nuevaTabla[p2] = cartaDoble;
+                            cartasEnTabla.add(cartaDoble);
+                        }
+                    }
+
+                    for (let c = 0; c < casillasPorTabla; c++) {
+                        if (nuevaTabla[c] !== null) continue;
+
+                        let idxEncontrado = MazoContinuo.findIndex(carta => !cartasEnTabla.has(carta));
+
+                        if (idxEncontrado !== -1) {
+                            let cartaElegida = MazoContinuo.splice(idxEncontrado, 1)[0];
+                            nuevaTabla[c] = cartaElegida;
+                            cartasEnTabla.add(cartaElegida);
+                        } else {
+                            let falta = imagenesSubidas.find(img => !cartasEnTabla.has(img));
+                            nuevaTabla[c] = falta || imagenesSubidas[0];
+                            cartasEnTabla.add(nuevaTabla[c]);
+                        }
+                    }
+
+                    estructurasTablas.push(nuevaTabla);
+                }
+            }
+
+            actualizarAcomodoManual();
+        }
+
+        function actualizarSeparadores() {
+            const gapX = document.getElementById('gapTablasX').value;
+            const gapY = document.getElementById('gapTablasY').value;
+
+            if (document.getElementById('valGapX')) document.getElementById('valGapX').innerText = gapX + ' mm';
+            if (document.getElementById('valGapY')) document.getElementById('valGapY').innerText = gapY + ' mm';
+
+            actualizarAcomodoManual();
+        }
+
+        function actualizarDimensionesTablas() {
+            actualizarAcomodoManual();
+        }
+
+        function calcularSugerenciaMedida(colsGrid, rowsGrid, anchoHoja, altoHoja, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm) {
+            let margenSeguridadCm = 1.5;
+            let availW = anchoHoja - margenSeguridadCm;
+            let availH = altoHoja - margenSeguridadCm;
+            let gapX_cm = gapX_mm / 10;
+            let gapY_cm = gapY_mm / 10;
+
+            if (conBanner && posicionBanner !== 'top') {
+                availW -= (anchoBannerCm + gapX_cm);
+            } else if (conBanner && posicionBanner === 'top') {
+                availH -= 2.2;
+            }
+
+            let sugW = Math.floor(((availW - (colsGrid - 1) * gapX_cm) / colsGrid) * 10) / 10;
+            let sugH = Math.floor(((availH - (rowsGrid - 1) * gapY_cm) / rowsGrid) * 10) / 10;
+
+            return { colsGrid: colsGrid, rowsGrid: rowsGrid, ancho: Math.max(sugW, 3), alto: Math.max(sugH, 3) };
+        }
+
+        function aplicarSugerenciaAuto() {
+            const colsHoja = 4;
+            const rowsHoja = 2;
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            
+            const gapX_mm = parseFloat(document.getElementById('gapTablasX').value) || 0;
+            const gapY_mm = parseFloat(document.getElementById('gapTablasY').value) || 0;
+            
+            const conBanner = document.getElementById('activarBanner').checked;
+            const posicionBanner = document.getElementById('posicionBanner').value;
+            const anchoBannerCm = parseFloat(document.getElementById('sliderAnchoBanner').value) || 5.0;
+
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            let sug = calcularSugerenciaMedida(colsHoja, rowsHoja, finalW, finalH, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm);
+            
+            document.getElementById('anchoTabla').value = sug.ancho;
+            document.getElementById('altoTabla').value = sug.alto;
+
+            if (imagenesSubidas.length > 0) {
+                ejecutarGeneracionTablas();
+            } else {
+                actualizarAcomodoManual();
+            }
+        }
+
+        function actualizarAcomodoManual() {
+            const colsHoja = 4;
+            const rowsHoja = 2;
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            
+            let gapX_mm = parseFloat(document.getElementById('gapTablasX').value) || 0;
+            let gapY_mm = parseFloat(document.getElementById('gapTablasY').value) || 0;
+
+            const conBanner = document.getElementById('activarBanner').checked;
+            const posicionBanner = document.getElementById('posicionBanner').value;
+            const anchoBannerCm = parseFloat(document.getElementById('sliderAnchoBanner').value) || 5.0;
+
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            let sug = calcularSugerenciaMedida(colsHoja, rowsHoja, finalW, finalH, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm);
+            sugerenciaActual = sug;
+
+            document.getElementById('textoTipGrid').innerText = `Acomodo (4 col x 2 fil):`;
+            document.getElementById('textoTipMedida').innerText = `${sug.ancho}cm x ${sug.alto}cm c/u`;
+
+            renderizarContenido();
+        }
+
+        function renderizarContenido() {
+            const wrapper = document.getElementById('hojaWrapper');
+            wrapper.innerHTML = '';
+
+            if (imagenesSubidas.length === 0) {
+                wrapper.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; background: #FFFFFF; border-radius: 16px; border: 2.5px dashed var(--accent); color: var(--text-muted); max-width: 450px; margin-top: 60px; box-shadow: var(--shadow-soft);">
+                        <h3 style="color: var(--accent-hover); margin-top: 0; margin-bottom: 8px; font-size: 18px;">🌸 ¡Bienvenido a tu Generador Coqueto! ✨</h3>
+                        <p style="font-size: 12px; line-height: 1.5; margin: 0;">Presiona el botón <b>⚙ Opciones</b> en la esquina superior derecha y carga tus fotos para armar tus 8 tablas de lotería en 2 bloques horizontales.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            const conBanner = document.getElementById('activarBanner').checked;
+            const posicionBanner = document.getElementById('posicionBanner').value;
+            const palabraBanner = document.getElementById('textoPalabraBanner').value.trim() || 'PREFERIDAS';
+            const colorTextoSelected = document.getElementById('colorTextoBanner').value;
+
+            const anchoBannerCm = parseFloat(document.getElementById('sliderAnchoBanner').value) || 5.0;
+
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            let tablasPorHoja = 8;
+            let totalHojas = Math.max(1, Math.ceil(estructurasTablas.length / tablasPorHoja));
+            let tablaIndex = 0;
+
+            const gapX_mm = parseFloat(document.getElementById('gapTablasX').value) || 0;
+            const gapY_mm = parseFloat(document.getElementById('gapTablasY').value) || 0;
+
+            for (let h = 0; h < totalHojas; h++) {
+                let listaFavsB1Hoja = listaFavoritasPorHojaB1[1] || [];
+                let bList1 = bannersPorHojaB1[1] || Array(7).fill(null);
+                let bList2 = bannersPorHojaB2[1] || Array(7).fill(null);
+
+                const hoja = document.createElement('div');
+                hoja.className = 'hoja hoja-exportar';
+                hoja.style.width = finalW + 'cm';
+                hoja.style.height = (finalH - 0.5) + 'cm';
+
+                if (conBanner && posicionBanner === 'top') {
+                    const headerBanner = document.createElement('div');
+                    headerBanner.className = 'banner-superior-header';
+
+                    let cantidadFavs = listaFavsB1Hoja.length;
+                    let textoTitulo = cantidadFavs > 0 ? `${cantidadFavs} ${palabraBanner}` : palabraBanner;
+
+                    let htmlFavCards = '';
+                    listaFavsB1Hoja.forEach(idx => {
+                        let url = imagenesSubidas[idx];
+                        if (url) htmlFavCards += `<img src="${url}" class="barajita-coqueta">`;
+                    });
+
+                    headerBanner.innerHTML = `
+                        <div class="banner-superior-texto font-fredoka" style="color: ${colorTextoSelected};">${textoTitulo}</div>
+                        <div class="banner-superior-cards">${htmlFavCards}</div>
+                    `;
+                    hoja.appendChild(headerBanner);
+                }
+
+                const hojaBody = document.createElement('div');
+                hojaBody.className = 'hoja-body-flex';
+                hojaBody.style.gap = gapX_mm + 'mm';
+
+                if (conBanner && posicionBanner !== 'top') {
+                    const bannerColumna = document.createElement('div');
+                    bannerColumna.className = 'banner-columna';
+                    bannerColumna.style.width = anchoBannerCm + 'cm';
+
+                    const altoTablaCm = parseFloat(document.getElementById('altoTabla').value) || 13.5;
+                    let altoB1_cm = altoTablaCm;
+                    let altoB2_cm = altoTablaCm;
+                    let altoTotalTablasCm = (2 * altoTablaCm) + (gapY_mm / 10);
+
+                    bannerColumna.style.gap = gapY_mm + 'mm';
+                    bannerColumna.style.height = altoTotalTablasCm + 'cm';
+
+                    const countB1 = parseInt(document.getElementById('numBannersB1').value) || 1;
+                    const countB2 = parseInt(document.getElementById('numBannersB2').value) || 1;
+
+                    let seccionB1 = document.createElement('div');
+                    seccionB1.className = 'banner-bloque-seccion';
+                    seccionB1.style.height = altoB1_cm + 'cm';
+
+                    for (let i = 0; i < countB1; i++) {
+                        let box = document.createElement('div');
+                        box.className = 'banner-box';
+                        let bUrl = bList1[i];
+                        box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<span style="font-size:9px; color:var(--text-muted); font-weight:700; text-align:center;">B1-${i+1}</span>`;
+                        seccionB1.appendChild(box);
+                    }
+
+                    let seccionB2 = document.createElement('div');
+                    seccionB2.className = 'banner-bloque-seccion';
+                    seccionB2.style.height = altoB2_cm + 'cm';
+
+                    for (let i = 0; i < countB2; i++) {
+                        let box = document.createElement('div');
+                        box.className = 'banner-box';
+                        let bUrl = bList2[i];
+                        box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<span style="font-size:9px; color:var(--text-muted); font-weight:700; text-align:center;">B2-${i+1}</span>`;
+                        seccionB2.appendChild(box);
+                    }
+
+                    bannerColumna.appendChild(seccionB1);
+                    bannerColumna.appendChild(seccionB2);
+
+                    hojaBody.appendChild(bannerColumna);
+                }
+
+                const contenedorGrids = document.createElement('div');
+                contenedorGrids.className = 'tablas-contenedor-grid';
+
+                const anchoVal = document.getElementById('anchoTabla').value + 'cm';
+                const altoVal = document.getElementById('altoTabla').value + 'cm';
+
+                const bloqueWrapper = document.createElement('div');
+                bloqueWrapper.className = 'bloque-tablas-inner-wrapper';
+                bloqueWrapper.style.gridTemplateColumns = `repeat(4, ${anchoVal})`;
+                bloqueWrapper.style.gridTemplateRows = `repeat(2, ${altoVal})`;
+                bloqueWrapper.style.columnGap = gapX_mm + 'mm';
+                bloqueWrapper.style.rowGap = gapY_mm + 'mm';
+
+                for (let t = 0; t < tablasPorHoja && tablaIndex < estructurasTablas.length; t++) {
+                    const datosTabla = estructurasTablas[tablaIndex];
+                    const tabla = document.createElement('div');
+                    tabla.className = 'tabla';
+                    tabla.setAttribute('data-tabla-index', tablaIndex + 1);
+                    tabla.style.gridTemplateColumns = `repeat(4, 1fr)`;
+                    tabla.style.gridTemplateRows = `repeat(4, 1fr)`;
+
+                    tabla.style.width = anchoVal;
+                    tabla.style.height = altoVal;
+
+                    datosTabla.forEach((imgUrl, j) => {
+                        const casilla = document.createElement('div');
+                        casilla.className = 'casilla';
+                        casilla.setAttribute('data-casilla-index', j);
+                        casilla.innerHTML = `<img src="${imgUrl}">`;
+                        tabla.appendChild(casilla);
+                    });
+
+                    bloqueWrapper.appendChild(tabla);
+                    tablaIndex++;
+                }
+
+                contenedorGrids.appendChild(bloqueWrapper);
+                hojaBody.appendChild(contenedorGrids);
+                hoja.appendChild(hojaBody);
+                wrapper.appendChild(hoja);
+            }
+
+            actualizarEstilosCoquetos();
+            aplicarZoom(document.getElementById('zoomRange').value);
+        }
+
+        function actualizarEstilosCoquetos() {
+            const grosorPx = document.getElementById('grosorBorde').value + 'px';
+            const radioEsquinasPx = (document.getElementById('radioBordeTabla') ? document.getElementById('radioBordeTabla').value : 12) + 'px';
+            const colorBorde = document.getElementById('colorBorde').value;
+            const colorLineasInt = document.getElementById('colorLineasInternas') ? document.getElementById('colorLineasInternas').value : '#5C4033';
+            const mostrarBordeBanner = document.getElementById('bordeBannerCheck') ? document.getElementById('bordeBannerCheck').checked : false;
+
+            const colorFondoHoja = document.getElementById('colorFondoHoja') ? document.getElementById('colorFondoHoja').value : '#FFFFFF';
+            const colorFondoTabla = document.getElementById('colorFondoTabla') ? document.getElementById('colorFondoTabla').value : '#FFFFFF';
+            const colorFondoCasilla = document.getElementById('colorFondoCasilla') ? document.getElementById('colorFondoCasilla').value : '#FFFFFF';
+
+            document.getElementById('valGrosor').innerText = grosorPx;
+            if (document.getElementById('valRadioEsquinas')) document.getElementById('valRadioEsquinas').innerText = radioEsquinasPx;
+
+            document.documentElement.style.setProperty('--color-lineas-internas', colorLineasInt);
+            document.documentElement.style.setProperty('--color-borde-ext', colorBorde);
+            document.documentElement.style.setProperty('--bg-hoja-color', colorFondoHoja);
+            document.documentElement.style.setProperty('--bg-tabla-color', colorFondoTabla);
+            document.documentElement.style.setProperty('--bg-casilla-color', colorFondoCasilla);
+            document.documentElement.style.setProperty('--bg-banner-lateral', colorFondoHoja);
+
+            document.querySelectorAll('.banner-columna, .banner-superior-header').forEach(bannerEl => {
+                if (mostrarBordeBanner) {
+                    bannerEl.style.border = '2.5px solid var(--accent-hover)';
+                } else {
+                    bannerEl.style.border = 'none';
+                }
+            });
+
+            if (imagenFondoHojaUrl) {
+                document.documentElement.style.setProperty('--bg-hoja-img', `url("${imagenFondoHojaUrl}")`);
+            } else {
+                document.documentElement.style.setProperty('--bg-hoja-img', 'none');
+            }
+
+            if (imagenFondoTablaUrl) {
+                document.documentElement.style.setProperty('--bg-tabla-img', `url("${imagenFondoTablaUrl}")`);
+            } else {
+                document.documentElement.style.setProperty('--bg-tabla-img', 'none');
+            }
+
+            document.querySelectorAll('.tabla').forEach(tabla => {
+                tabla.style.border = `${grosorPx} solid ${colorBorde}`;
+                tabla.style.borderRadius = radioEsquinasPx;
+            });
+        }
+
+        function cambiarModoPreset() {
+            document.getElementById('cantidadTablasInput').value = 8;
+            document.getElementById('colsHoja').value = 4;
+            document.getElementById('rowsHoja').value = 2;
+            document.getElementById('tipoPapel').value = 'tabloide';
+            document.getElementById('orientacion').value = 'landscape';
+            document.getElementById('posicionBanner').value = 'left';
+
+            actualizarOpcionesTablasDoble(8);
+            actualizarUbicacionBanner();
+            alCambiarCantidadTablasDirecta();
+        }
+
+        function imprimirDirecto() {
+            cerrarCascadaMenu();
+            const zoomOriginal = document.getElementById('zoomRange').value;
+            aplicarZoom(100);
+            setTimeout(() => {
+                window.print();
+                aplicarZoom(zoomOriginal);
+            }, 150);
+        }
+
+        async function descargarPNG() {
+            cerrarCascadaMenu();
+            const DOMHojas = document.querySelectorAll('.hoja-exportar');
+
+            if (!DOMHojas || DOMHojas.length === 0) {
+                alert("Primero genera tus tablas para poder exportarlas. 🌸");
+                return;
+            }
+
+            const zoomInput = document.getElementById('zoomRange');
+            const zoomOriginal = zoomInput ? zoomInput.value : 100;
+            aplicarZoom(100);
+
+            try {
+                for (let i = 0; i < DOMHojas.length; i++) {
+                    const hoja = DOMHojas[i];
+                    const canvas = await html2canvas(hoja, { scale: 2, useCORS: true, allowTaint: true });
+                    const imgData = canvas.toDataURL('image/png');
+                    const enlace = document.createElement('a');
+                    enlace.download = `Loteria_Coqueta_Hoja_${i + 1}.png`;
+                    enlace.href = imgData;
+                    document.body.appendChild(enlace);
+                    enlace.click();
+                    document.body.removeChild(enlace);
+                }
+            } catch (error) {
+                console.error("Error PNG:", error);
+            } finally {
+                aplicarZoom(zoomOriginal);
+            }
+        }
+
+        async function descargarPDF() {
+            cerrarCascadaMenu();
+            const DOMHojas = document.querySelectorAll('.hoja-exportar');
+
+            if (!DOMHojas || DOMHojas.length === 0) {
+                alert("Primero genera tus tablas para poder exportarlas. 🌸");
+                return;
+            }
+
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            const zoomOriginal = document.getElementById('zoomRange').value;
+            aplicarZoom(100);
+            await new Promise(r => setTimeout(r, 150));
+
+            try {
+                const jsPDFLib = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
+                const pdf = new jsPDFLib({
+                    unit: 'cm',
+                    format: [finalW, finalH],
+                    orientation: orientacion,
+                    compress: true
+                });
+
+                for (let i = 0; i < DOMHojas.length; i++) {
+                    const canvas = await html2canvas(DOMHojas[i], { scale: 2, useCORS: true, allowTaint: true });
+                    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+
+                    if (i > 0) pdf.addPage([finalW, finalH], orientacion);
+                    pdf.addImage(imgData, 'JPEG', 0, 0, finalW, finalH);
+                }
+
+                pdf.save('Mi_Loteria_Coqueta.pdf');
+
+            } catch (err) {
+                console.error("Error PDF:", err);
+            } finally {
+                aplicarZoom(zoomOriginal);
+            }
+        }
+
+        window.onload = () => {
+            cambiarModoPreset();
+        }; 
+    </script>
+</body>
+</html>
