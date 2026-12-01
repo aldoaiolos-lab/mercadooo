@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@600;800;900&family=Pacifico&display=swap" rel="stylesheet">
 
-    <!-- Librerías de Exportación Oficiales e Independientes -->
+    <!-- Librerías de Exportación Oficiales -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -31,7 +31,8 @@
             --wa-bg: #E8F9EE;
             --shadow-soft: 0 4px 15px rgba(255, 182, 193, 0.25);
             --shadow-card: 0 8px 20px rgba(255, 105, 180, 0.12);
-            --circle-size: 120px;
+
+            --circle-size: 50px;
             --banner-title-size: 32px;
             --bg-banner-lateral: var(--bg-hoja-color);
             --color-lineas-internas: #5C4033;
@@ -409,7 +410,7 @@
             transition: all 0.2s;
         }
 
-        select { width: 155px; flex-shrink: 0; }
+        select { width: 165px; flex-shrink: 0; }
         select:focus, input:focus { border-color: var(--accent-hover); box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.15); }
         input[type="number"] { width: 55px; text-align: center; padding: 3px 2px; }
         input[type="file"] { font-size: 10px; width: 100%; }
@@ -512,9 +513,9 @@
             display: flex; 
             flex-direction: column; 
             justify-content: flex-start; 
-            align-items: stretch;
+            align-items: center;
             flex-shrink: 0; 
-            background: var(--bg-hoja-color); 
+            background: var(--bg-banner-lateral); 
             border: none; 
             border-radius: 6px;
             box-sizing: border-box; 
@@ -522,6 +523,49 @@
             gap: 0px; 
             padding: 0px; 
             transition: all 0.2s ease;
+        }
+
+        .banner-circulos-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 8px 4px;
+            height: 100%;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .fav-circle-frame {
+            width: var(--circle-size, 50px);
+            height: var(--circle-size, 50px);
+            border-radius: 50%;
+            border: 2.5px solid var(--accent-hover);
+            overflow: hidden;
+            background: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fav-circle-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .banner-texto-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: var(--banner-title-size, 32px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            white-space: nowrap;
         }
 
         .banner-bloque-seccion { 
@@ -532,7 +576,8 @@
             align-items: center; 
             overflow: hidden;
             box-sizing: border-box;
-            background: var(--bg-hoja-color);
+            width: 100%;
+            background: transparent;
         }
 
         .banner-box { 
@@ -543,7 +588,7 @@
             justify-content: center; 
             overflow: hidden; 
             flex: 1; 
-            background: var(--bg-hoja-color); 
+            background: transparent; 
             border: none; 
             border-radius: 0px; 
             box-sizing: border-box; 
@@ -673,6 +718,7 @@
                     <label>Modo Lotería:</label>
                     <select id="presetModo" onchange="cambiarModoPreset()">
                         <option value="4x4_8_2banner" selected>4x4 | 8 Tablas (2 Bloques de 4 Horizontal)</option>
+                        <option value="4x4_4_2x2">4x4 | 4 Tablas (2 Filas x 2 Columnas)</option>
                     </select>
                 </div>
 
@@ -739,7 +785,7 @@
                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                     <div style="flex: 1; min-width: 230px; display: flex; flex-direction: column; gap: 6px;">
                         <div class="form-row">
-                            <label><b>Habilitar Banners Laterales:</b></label>
+                            <label><b>Habilitar Banners:</b></label>
                             <input type="checkbox" id="activarBanner" checked onchange="toggleBannerOptions();" style="cursor: pointer; width: 16px; height: 16px;">
                         </div>
                         <div id="bannerControls" style="display: flex; flex-direction: column; gap: 6px;">
@@ -748,8 +794,24 @@
                                 <label>Ubicación Banner:</label>
                                 <select id="posicionBanner" onchange="actualizarUbicacionBanner()">
                                     <option value="top">Superior (Encabezado)</option>
-                                    <option value="left" selected>Lateral Izquierda (Imagen Banner Subida)</option>
+                                    <option value="left" selected>Lateral Izquierda</option>
+                                    <option value="right">Lateral Derecha</option>
+                                    <option value="both">Ambos Lados (Izquierda y Derecha)</option>
+                                    <option value="bottom">Inferior (Pie de Página)</option>
                                 </select>
+                            </div>
+
+                            <div class="form-row">
+                                <label>Estilo de Contenido:</label>
+                                <select id="tipoContentBanner" onchange="actualizarUbicacionBanner()">
+                                    <option value="imagenes">Imágenes Subidas</option>
+                                    <option value="circulos_texto" selected>Círculos Favoritas + Texto Vertical</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row" style="background: #fff; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border-color);">
+                                <label>Fondo Transparente (Usa el de Hoja):</label>
+                                <input type="checkbox" id="checkFondoTransparenteBanner" checked onchange="actualizarAcomodoManual()" style="cursor: pointer; width: 16px; height: 16px;">
                             </div>
 
                             <div class="form-row" style="background: #fff; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border-color);">
@@ -757,18 +819,22 @@
                                 <input type="checkbox" id="bordeBannerCheck" onchange="actualizarEstilosCoquetos()" style="cursor: pointer; width: 16px; height: 16px;">
                             </div>
 
-                            <div id="rowTextoEncabezado" style="display: none; flex-direction: column; gap: 6px; background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color);">
+                            <div id="rowTextoEncabezado" style="display: flex; flex-direction: column; gap: 6px; background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color);">
                                 <div class="form-row">
                                     <label>Palabra Banner:</label>
                                     <input type="text" id="textoPalabraBanner" value="PREFERIDAS" style="width: 100px;" oninput="actualizarAcomodoManual()">
                                 </div>
                                 <div class="form-row">
-                                    <label>Tamaño Texto Banner (<b id="valTamanoTextoBanner">32 px</b>):</label>
+                                    <label>Tamaño Texto (<b id="valTamanoTextoBanner">32 px</b>):</label>
                                     <input type="range" id="sliderTamanoTextoBanner" min="12" max="60" value="32" oninput="actualizarSliderTextoBanner(this.value)">
                                 </div>
                                 <div class="form-row">
                                     <label>Color de Texto:</label>
                                     <input type="color" id="colorTextoBanner" value="#111111" onchange="actualizarAcomodoManual()">
+                                </div>
+                                <div class="form-row" id="rowTamanoCirculo">
+                                    <label>Tamaño Círculos (<b id="valTamanoCirculoFav">50 px</b>):</label>
+                                    <input type="range" id="sliderTamanoCirculoFav" min="25" max="90" value="50" oninput="actualizarSliderCirculoFav(this.value)">
                                 </div>
                             </div>
 
@@ -809,7 +875,7 @@
                     <div style="flex: 1.5; min-width: 260px; display: flex; flex-direction: column; gap: 6px; border-left: 1px dashed var(--border-color); padding-left: 10px;">
                         
                         <div id="wrapperFavsBloque1">
-                            <span class="favoritas-section-title" id="titleFavsB1">⭐ Favoritas Bloque 1 (Arriba):</span>
+                            <span class="favoritas-section-title" id="titleFavsB1">⭐ Favoritas Bloque 1 (Arriba / Banner):</span>
                             <div class="favoritas-visual-grid" id="gridFavoritasVisualB1">
                                 <span style="font-size: 10px; color: var(--text-muted); padding: 6px;">Carga tus fotos primero ✨</span>
                             </div>
@@ -949,16 +1015,9 @@
         
         let bannersPorHojaB1 = { 1: Array(7).fill(null) };
         let bannersPorHojaB2 = { 1: Array(7).fill(null) };
-        
-        let escalaBannersPorHojaB1 = { 1: Array(7).fill(100) };
-        let escalaBannersPorHojaB2 = { 1: Array(7).fill(100) };
 
         let listaFavoritasPorHojaB1 = { 1: [] };
         let listaFavoritasPorHojaB2 = { 1: [] };
-
-        const CONFIG_PRESETS = {
-            '4x4_8_2banner': { cols: 4, rows: 4, tablasPorBloque: 8, barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape' }
-        };
 
         const MEDIDAS_PAPEL = {
             carta: { w: 21.59, h: 27.94 },
@@ -1000,20 +1059,29 @@
         function alCambiarCantidadHojas() {
             let numHojas = parseInt(document.getElementById('cantidadHojasInput').value) || 1;
             if (numHojas < 1) { numHojas = 1; document.getElementById('cantidadHojasInput').value = 1; }
-            document.getElementById('cantidadTablasInput').value = numHojas * 8;
+            let cols = parseInt(document.getElementById('colsHoja').value) || 4;
+            let rows = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = cols * rows;
+            document.getElementById('cantidadTablasInput').value = numHojas * tablasPorHoja;
             ejecutarGeneracionTablas();
         }
 
         function alCambiarCantidadTablasDirecta() {
             let totalTablas = parseInt(document.getElementById('cantidadTablasInput').value) || 8;
-            let numHojas = Math.max(1, Math.ceil(totalTablas / 8));
+            let cols = parseInt(document.getElementById('colsHoja').value) || 4;
+            let rows = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = cols * rows;
+            let numHojas = Math.max(1, Math.ceil(totalTablas / tablasPorHoja));
             document.getElementById('cantidadHojasInput').value = numHojas;
             ejecutarGeneracionTablas();
         }
 
         function alCambiarDimensionesHojaManual() {
+            let cols = parseInt(document.getElementById('colsHoja').value) || 4;
+            let rows = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = cols * rows;
             let numHojas = parseInt(document.getElementById('cantidadHojasInput').value) || 1;
-            document.getElementById('cantidadTablasInput').value = 8 * numHojas;
+            document.getElementById('cantidadTablasInput').value = tablasPorHoja * numHojas;
             actualizarAcomodoManual();
         }
 
@@ -1029,23 +1097,45 @@
             ejecutarGeneracionTablas();
         }
 
+        function actualizarSliderTextoBanner(val) {
+            document.getElementById('valTamanoTextoBanner').innerText = val + ' px';
+            document.documentElement.style.setProperty('--banner-title-size', val + 'px');
+            actualizarAcomodoManual();
+        }
+
+        function actualizarSliderCirculoFav(val) {
+            document.getElementById('valTamanoCirculoFav').innerText = val + ' px';
+            document.documentElement.style.setProperty('--circle-size', val + 'px');
+            actualizarAcomodoManual();
+        }
+
         function actualizarUbicacionBanner() {
             const pos = document.getElementById('posicionBanner').value;
+            const tipoContent = document.getElementById('tipoContentBanner').value;
+
             const wrapperLaterales = document.getElementById('wrapperBannersLateralesControls');
             const wrapperB1 = document.getElementById('wrapperB1BannersControl');
             const wrapperB2 = document.getElementById('wrapperB2BannersControl');
             const rowTexto = document.getElementById('rowTextoEncabezado');
+            const rowCirculo = document.getElementById('rowTamanoCirculo');
 
-            if (pos === 'top') {
+            if (pos === 'top' || pos === 'bottom') {
                 wrapperLaterales.style.display = 'none';
                 rowTexto.style.display = 'flex';
+                rowCirculo.style.display = 'none';
             } else {
-                wrapperLaterales.style.display = 'flex';
-                rowTexto.style.display = 'none';
-                wrapperB1.style.display = 'flex';
-                wrapperB2.style.display = 'flex';
-                actualizarInputsBannersBloque(1);
-                actualizarInputsBannersBloque(2);
+                rowTexto.style.display = 'flex';
+                if (tipoContent === 'circulos_texto') {
+                    wrapperLaterales.style.display = 'none';
+                    rowCirculo.style.display = 'flex';
+                } else {
+                    wrapperLaterales.style.display = 'flex';
+                    wrapperB1.style.display = 'flex';
+                    wrapperB2.style.display = 'flex';
+                    rowCirculo.style.display = 'none';
+                    actualizarInputsBannersBloque(1);
+                    actualizarInputsBannersBloque(2);
+                }
             }
             aplicarSugerenciaAuto();
         }
@@ -1070,15 +1160,11 @@
             container.innerHTML = '';
 
             let dict = (numBloque === 1) ? bannersPorHojaB1 : bannersPorHojaB2;
-            let escalaDict = (numBloque === 1) ? escalaBannersPorHojaB1 : escalaBannersPorHojaB2;
-
             if (!dict[1]) dict[1] = Array(7).fill(null);
-            if (!escalaDict[1]) escalaDict[1] = Array(7).fill(100);
 
             for (let i = 0; i < count; i++) {
                 let div = document.createElement('div');
                 div.style.cssText = 'display: flex; flex-direction: column; gap: 3px; background: #FAF8F9; padding: 5px; border-radius: 6px; border: 1px solid var(--border-color);';
-                
                 let hasFile = dict[1][i] !== null;
 
                 div.innerHTML = `
@@ -1272,19 +1358,23 @@
                 return;
             }
 
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 4;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = colsHoja * rowsHoja;
+
             const tipoPatron = document.getElementById('tipoPatronDoble').value;
             const seleccionTabla = document.getElementById('tablasDobleSelect').value;
             const posDoble = obtenerPosicionesDoble(tipoPatron);
             const patronAcomodoFavs = document.getElementById('patronAcomodoFavoritas').value;
 
             estructurasTablas = [];
-            let totalHojas = Math.max(1, Math.ceil(totalTablasRequeridas / 8));
+            let totalHojas = Math.max(1, Math.ceil(totalTablasRequeridas / tablasPorHoja));
 
             for (let h = 0; h < totalHojas; h++) {
                 let favsB1Hoja = (listaFavoritasPorHojaB1[1] || []).map(idx => imagenesSubidas[idx]).filter(Boolean);
                 let favsB2Hoja = (listaFavoritasPorHojaB2[1] || []).map(idx => imagenesSubidas[idx]).filter(Boolean);
 
-                let tablasEnEstaHoja = Math.min(8, totalTablasRequeridas - estructurasTablas.length);
+                let tablasEnEstaHoja = Math.min(tablasPorHoja, totalTablasRequeridas - estructurasTablas.length);
 
                 function crearMazoContinuoHoja(tablasCount) {
                     let totalCelulas = tablasCount * casillasPorTabla;
@@ -1305,9 +1395,10 @@
 
                 let MazoContinuo = crearMazoContinuoHoja(tablasEnEstaHoja);
                 let doblesUsadosEnHoja = new Set();
+                let mitadHoja = Math.ceil(tablasEnEstaHoja / 2);
 
                 for (let t = 0; t < tablasEnEstaHoja; t++) {
-                    if (t === 4) {
+                    if (t === mitadHoja && tablasEnEstaHoja > 1) {
                         MazoContinuo = crearMazoContinuoHoja(tablasEnEstaHoja);
                         doblesUsadosEnHoja = new Set();
                     }
@@ -1316,8 +1407,8 @@
                     let nuevaTabla = new Array(casillasPorTabla).fill(null);
                     let cartasEnTabla = new Set();
 
-                    let listaFavsParaEstaTabla = (t >= 4) 
-                        ? ((favsB2Hoja.length > 0) ? [...favsB2Hoja] : [...favsB1Hoja]) 
+                    let listaFavsParaEstaTabla = (t >= mitadHoja && favsB2Hoja.length > 0) 
+                        ? [...favsB2Hoja] 
                         : [...favsB1Hoja];
                     let setFavoritas = new Set(listaFavsParaEstaTabla);
 
@@ -1327,7 +1418,6 @@
                         else if (seleccionTabla === `ind_${indexTablaAbsoluto}`) llevaDoble = true;
                     }
 
-                    // Elección aleatoria del espacio central (5, 6, 9 o 10) previniendo colisión con el patrón de dobles si aplica
                     let espaciosCentro2x2 = [5, 6, 9, 10];
                     let espaciosValidosCentro = espaciosCentro2x2;
 
@@ -1339,7 +1429,6 @@
                     }
                     let posCentroAzar = espaciosValidosCentro[Math.floor(Math.random() * espaciosValidosCentro.length)];
 
-                    // Acomodo estricto de Favoritas (tienen prioridad sobre el mapa)
                     if (listaFavsParaEstaTabla.length > 0) {
                         if (patronAcomodoFavs === 'centro') {
                             let idxCentroPref = parseInt(document.getElementById('selectCartaCentroFav').value) || 0;
@@ -1388,12 +1477,10 @@
                         }
                     }
 
-                    // Inserción de Dobles respetando de forma absoluta las posiciones ocupadas por favoritas
                     if (llevaDoble) {
                         let p1 = posDoble[0];
                         let p2 = posDoble[1];
 
-                        // Sólo se aplica si AMBAS casillas requeridas están completamente libres de favoritas
                         if (nuevaTabla[p1] === null && nuevaTabla[p2] === null) {
                             let idxDoble = MazoContinuo.findIndex(c => !setFavoritas.has(c) && !doblesUsadosEnHoja.has(c) && !cartasEnTabla.has(c));
                             let cartaDoble = idxDoble !== -1 ? MazoContinuo.splice(idxDoble, 1)[0] : imagenesSubidas.find(img => !setFavoritas.has(img) && !doblesUsadosEnHoja.has(img) && !cartasEnTabla.has(img));
@@ -1407,7 +1494,6 @@
                         }
                     }
 
-                    // Llenado final de casillas vacías restantes
                     for (let c = 0; c < casillasPorTabla; c++) {
                         if (nuevaTabla[c] !== null) continue;
 
@@ -1452,10 +1538,14 @@
             let gapX_cm = gapX_mm / 10;
             let gapY_cm = gapY_mm / 10;
 
-            if (conBanner && posicionBanner !== 'top') {
-                availW -= (anchoBannerCm + gapX_cm);
-            } else if (conBanner && posicionBanner === 'top') {
-                availH -= 2.2;
+            if (conBanner) {
+                if (posicionBanner === 'left' || posicionBanner === 'right') {
+                    availW -= (anchoBannerCm + gapX_cm);
+                } else if (posicionBanner === 'both') {
+                    availW -= ((anchoBannerCm * 2) + (gapX_cm * 2));
+                } else if (posicionBanner === 'top' || posicionBanner === 'bottom') {
+                    availH -= 2.2;
+                }
             }
 
             let sugW = Math.floor(((availW - (colsGrid - 1) * gapX_cm) / colsGrid) * 10) / 10;
@@ -1465,8 +1555,8 @@
         }
 
         function aplicarSugerenciaAuto() {
-            const colsHoja = 4;
-            const rowsHoja = 2;
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 4;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
             const tipoPapel = document.getElementById('tipoPapel').value;
             const orientacion = document.getElementById('orientacion').value;
             
@@ -1495,8 +1585,8 @@
         }
 
         function actualizarAcomodoManual() {
-            const colsHoja = 4;
-            const rowsHoja = 2;
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 4;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
             const tipoPapel = document.getElementById('tipoPapel').value;
             const orientacion = document.getElementById('orientacion').value;
             
@@ -1515,10 +1605,84 @@
             let sug = calcularSugerenciaMedida(colsHoja, rowsHoja, finalW, finalH, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm);
             sugerenciaActual = sug;
 
-            document.getElementById('textoTipGrid').innerText = `Acomodo (4 col x 2 fil):`;
+            document.getElementById('textoTipGrid').innerText = `Acomodo (${colsHoja} col x ${rowsHoja} fil):`;
             document.getElementById('textoTipMedida').innerText = `${sug.ancho}cm x ${sug.alto}cm c/u`;
 
             renderizarContenido();
+        }
+
+        function crearColumnaBannerHTML(anchoBannerCm, altoTablaCm, gapY_mm, countB1, countB2, bList1, bList2, listaFavsHoja) {
+            const bannerColumna = document.createElement('div');
+            bannerColumna.className = 'banner-columna';
+            bannerColumna.style.width = anchoBannerCm + 'cm';
+
+            let altoTotalTablasCm = (2 * altoTablaCm) + (gapY_mm / 10);
+            bannerColumna.style.gap = gapY_mm + 'mm';
+            bannerColumna.style.height = altoTotalTablasCm + 'cm';
+
+            const esTransparente = document.getElementById('checkFondoTransparenteBanner').checked;
+            if (esTransparente) {
+                bannerColumna.style.background = 'transparent';
+            }
+
+            const tipoContent = document.getElementById('tipoContentBanner').value;
+
+            if (tipoContent === 'circulos_texto') {
+                const wrapperCirculos = document.createElement('div');
+                wrapperCirculos.className = 'banner-circulos-wrapper';
+
+                if (listaFavsHoja && listaFavsHoja.length > 0) {
+                    listaFavsHoja.forEach(idx => {
+                        let url = imagenesSubidas[idx];
+                        if (url) {
+                            let frame = document.createElement('div');
+                            frame.className = 'fav-circle-frame';
+                            frame.innerHTML = `<img src="${url}">`;
+                            wrapperCirculos.appendChild(frame);
+                        }
+                    });
+                }
+
+                const palabraBanner = document.getElementById('textoPalabraBanner').value.trim() || 'PREFERIDAS';
+                const colorTexto = document.getElementById('colorTextoBanner').value;
+
+                const divTexto = document.createElement('div');
+                divTexto.className = 'banner-texto-vertical font-fredoka';
+                divTexto.style.color = colorTexto;
+                divTexto.innerText = palabraBanner;
+
+                wrapperCirculos.appendChild(divTexto);
+                bannerColumna.appendChild(wrapperCirculos);
+                return bannerColumna;
+            }
+
+            let seccionB1 = document.createElement('div');
+            seccionB1.className = 'banner-bloque-seccion';
+            seccionB1.style.height = altoTablaCm + 'cm';
+
+            for (let i = 0; i < countB1; i++) {
+                let box = document.createElement('div');
+                box.className = 'banner-box';
+                let bUrl = bList1[i];
+                box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<span style="font-size:9px; color:var(--text-muted); font-weight:700; text-align:center;">B1-${i+1}</span>`;
+                seccionB1.appendChild(box);
+            }
+
+            let seccionB2 = document.createElement('div');
+            seccionB2.className = 'banner-bloque-seccion';
+            seccionB2.style.height = altoTablaCm + 'cm';
+
+            for (let i = 0; i < countB2; i++) {
+                let box = document.createElement('div');
+                box.className = 'banner-box';
+                let bUrl = bList2[i];
+                box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<span style="font-size:9px; color:var(--text-muted); font-weight:700; text-align:center;">B2-${i+1}</span>`;
+                seccionB2.appendChild(box);
+            }
+
+            bannerColumna.appendChild(seccionB1);
+            bannerColumna.appendChild(seccionB2);
+            return bannerColumna;
         }
 
         function renderizarContenido() {
@@ -1529,11 +1693,15 @@
                 wrapper.innerHTML = `
                     <div style="text-align: center; padding: 40px 20px; background: #FFFFFF; border-radius: 16px; border: 2.5px dashed var(--accent); color: var(--text-muted); max-width: 450px; margin-top: 60px; box-shadow: var(--shadow-soft);">
                         <h3 style="color: var(--accent-hover); margin-top: 0; margin-bottom: 8px; font-size: 18px;">🌸 ¡Bienvenido a tu Generador Coqueto! ✨</h3>
-                        <p style="font-size: 12px; line-height: 1.5; margin: 0;">Presiona el botón <b>⚙ Opciones</b> en la esquina superior derecha y carga tus fotos para armar tus 8 tablas de lotería en 2 bloques horizontales.</p>
+                        <p style="font-size: 12px; line-height: 1.5; margin: 0;">Presiona el botón <b>⚙ Opciones</b> en la esquina superior derecha y carga tus fotos para armar tus tablas de lotería.</p>
                     </div>
                 `;
                 return;
             }
+
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 4;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = colsHoja * rowsHoja;
 
             const tipoPapel = document.getElementById('tipoPapel').value;
             const orientacion = document.getElementById('orientacion').value;
@@ -1549,7 +1717,6 @@
             let finalW = orientacion === 'portrait' ? baseW : baseH;
             let finalH = orientacion === 'portrait' ? baseH : baseW;
 
-            let tablasPorHoja = 8;
             let totalHojas = Math.max(1, Math.ceil(estructurasTablas.length / tablasPorHoja));
             let tablaIndex = 0;
 
@@ -1566,6 +1733,7 @@
                 hoja.style.width = finalW + 'cm';
                 hoja.style.height = (finalH - 0.5) + 'cm';
 
+                // Banner Superior (Top Header)
                 if (conBanner && posicionBanner === 'top') {
                     const headerBanner = document.createElement('div');
                     headerBanner.className = 'banner-superior-header';
@@ -1590,50 +1758,14 @@
                 hojaBody.className = 'hoja-body-flex';
                 hojaBody.style.gap = gapX_mm + 'mm';
 
-                if (conBanner && posicionBanner !== 'top') {
-                    const bannerColumna = document.createElement('div');
-                    bannerColumna.className = 'banner-columna';
-                    bannerColumna.style.width = anchoBannerCm + 'cm';
+                const altoTablaCm = parseFloat(document.getElementById('altoTabla').value) || 13.5;
+                const countB1 = parseInt(document.getElementById('numBannersB1').value) || 1;
+                const countB2 = parseInt(document.getElementById('numBannersB2').value) || 1;
 
-                    const altoTablaCm = parseFloat(document.getElementById('altoTabla').value) || 13.5;
-                    let altoB1_cm = altoTablaCm;
-                    let altoB2_cm = altoTablaCm;
-                    let altoTotalTablasCm = (2 * altoTablaCm) + (gapY_mm / 10);
-
-                    bannerColumna.style.gap = gapY_mm + 'mm';
-                    bannerColumna.style.height = altoTotalTablasCm + 'cm';
-
-                    const countB1 = parseInt(document.getElementById('numBannersB1').value) || 1;
-                    const countB2 = parseInt(document.getElementById('numBannersB2').value) || 1;
-
-                    let seccionB1 = document.createElement('div');
-                    seccionB1.className = 'banner-bloque-seccion';
-                    seccionB1.style.height = altoB1_cm + 'cm';
-
-                    for (let i = 0; i < countB1; i++) {
-                        let box = document.createElement('div');
-                        box.className = 'banner-box';
-                        let bUrl = bList1[i];
-                        box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<span style="font-size:9px; color:var(--text-muted); font-weight:700; text-align:center;">B1-${i+1}</span>`;
-                        seccionB1.appendChild(box);
-                    }
-
-                    let seccionB2 = document.createElement('div');
-                    seccionB2.className = 'banner-bloque-seccion';
-                    seccionB2.style.height = altoB2_cm + 'cm';
-
-                    for (let i = 0; i < countB2; i++) {
-                        let box = document.createElement('div');
-                        box.className = 'banner-box';
-                        let bUrl = bList2[i];
-                        box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<span style="font-size:9px; color:var(--text-muted); font-weight:700; text-align:center;">B2-${i+1}</span>`;
-                        seccionB2.appendChild(box);
-                    }
-
-                    bannerColumna.appendChild(seccionB1);
-                    bannerColumna.appendChild(seccionB2);
-
-                    hojaBody.appendChild(bannerColumna);
+                // Banner Lateral Izquierdo
+                if (conBanner && (posicionBanner === 'left' || posicionBanner === 'both')) {
+                    let colBannerIzquierda = crearColumnaBannerHTML(anchoBannerCm, altoTablaCm, gapY_mm, countB1, countB2, bList1, bList2, listaFavsB1Hoja);
+                    hojaBody.appendChild(colBannerIzquierda);
                 }
 
                 const contenedorGrids = document.createElement('div');
@@ -1644,8 +1776,8 @@
 
                 const bloqueWrapper = document.createElement('div');
                 bloqueWrapper.className = 'bloque-tablas-inner-wrapper';
-                bloqueWrapper.style.gridTemplateColumns = `repeat(4, ${anchoVal})`;
-                bloqueWrapper.style.gridTemplateRows = `repeat(2, ${altoVal})`;
+                bloqueWrapper.style.gridTemplateColumns = `repeat(${colsHoja}, ${anchoVal})`;
+                bloqueWrapper.style.gridTemplateRows = `repeat(${rowsHoja}, ${altoVal})`;
                 bloqueWrapper.style.columnGap = gapX_mm + 'mm';
                 bloqueWrapper.style.rowGap = gapY_mm + 'mm';
 
@@ -1674,7 +1806,37 @@
 
                 contenedorGrids.appendChild(bloqueWrapper);
                 hojaBody.appendChild(contenedorGrids);
+
+                // Banner Lateral Derecho
+                if (conBanner && (posicionBanner === 'right' || posicionBanner === 'both')) {
+                    let colBannerDerecha = crearColumnaBannerHTML(anchoBannerCm, altoTablaCm, gapY_mm, countB1, countB2, bList1, bList2, listaFavsB1Hoja);
+                    hojaBody.appendChild(colBannerDerecha);
+                }
+
                 hoja.appendChild(hojaBody);
+
+                // Banner Inferior (Bottom Footer)
+                if (conBanner && posicionBanner === 'bottom') {
+                    const footerBanner = document.createElement('div');
+                    footerBanner.className = 'banner-superior-header';
+                    footerBanner.style.marginTop = '6px';
+
+                    let cantidadFavs = listaFavsB1Hoja.length;
+                    let textoTitulo = cantidadFavs > 0 ? `${cantidadFavs} ${palabraBanner}` : palabraBanner;
+
+                    let htmlFavCards = '';
+                    listaFavsB1Hoja.forEach(idx => {
+                        let url = imagenesSubidas[idx];
+                        if (url) htmlFavCards += `<img src="${url}" class="barajita-coqueta">`;
+                    });
+
+                    footerBanner.innerHTML = `
+                        <div class="banner-superior-texto font-fredoka" style="color: ${colorTextoSelected};">${textoTitulo}</div>
+                        <div class="banner-superior-cards">${htmlFavCards}</div>
+                    `;
+                    hoja.appendChild(footerBanner);
+                }
+
                 wrapper.appendChild(hoja);
             }
 
@@ -1730,14 +1892,25 @@
         }
 
         function cambiarModoPreset() {
-            document.getElementById('cantidadTablasInput').value = 8;
-            document.getElementById('colsHoja').value = 4;
-            document.getElementById('rowsHoja').value = 2;
-            document.getElementById('tipoPapel').value = 'tabloide';
-            document.getElementById('orientacion').value = 'landscape';
-            document.getElementById('posicionBanner').value = 'left';
+            const modo = document.getElementById('presetModo').value;
 
-            actualizarOpcionesTablasDoble(8);
+            if (modo === '4x4_4_2x2') {
+                document.getElementById('cantidadTablasInput').value = 4;
+                document.getElementById('colsHoja').value = 2;
+                document.getElementById('rowsHoja').value = 2;
+                document.getElementById('tipoPapel').value = 'carta';
+                document.getElementById('orientacion').value = 'portrait';
+                actualizarOpcionesTablasDoble(4);
+            } else {
+                document.getElementById('cantidadTablasInput').value = 8;
+                document.getElementById('colsHoja').value = 4;
+                document.getElementById('rowsHoja').value = 2;
+                document.getElementById('tipoPapel').value = 'tabloide';
+                document.getElementById('orientacion').value = 'landscape';
+                actualizarOpcionesTablasDoble(8);
+            }
+
+            document.getElementById('posicionBanner').value = 'left';
             actualizarUbicacionBanner();
             alCambiarCantidadTablasDirecta();
         }
