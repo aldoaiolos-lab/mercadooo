@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Generador Coqueto - Lotería Tradicional con Fuentes Especiales</title>
+
+    <!-- Google Fonts para Tipografías Coquetas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@600;800;900&family=Pacifico&display=swap" rel="stylesheet">
+
+    <!-- Librerías de Exportación Oficiales e Independientes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root { 
+            --bg-body: #FFF0F5; 
+            --bg-panel: #FFFFFF; 
+            --bg-card: #FFF8FA;
+            --accent: #FFB6C1; 
+            --accent-hover: #FF69B4; 
+            --accent-soft: #FFE4E1;
+            --text-main: #5C4033; 
+            --text-muted: #8B7355;
+            --border-color: #FFD1DC; 
+            --purple-btn: #B19CD9;
+            --purple-hover: #9370DB;
+            --wa-color: #25D366;
+            --wa-bg: #E8F9EE;
+            --shadow-soft: 0 4px 15px rgba(255, 182, 193, 0.25);
+            --shadow-card: 0 8px 20px rgba(255, 105, 180, 0.12);
+            --circle-size: 120px;
+            --banner-title-size: 32px;
+            --bg-banner-lateral: #FFFFFF;
+            --color-lineas-internas: #5C4033;
+            --grosor-lineas-internas: 1px;
+            --color-borde-ext: #5C4033;
+
+            /* Variables para el tamaño de barajas superiores */
+            --top-card-h: 54px;
+            --top-card-w: 37px;
+            --top-card-margin: -9px;
+
+            /* Variable para zoom de imágenes en casillas */
+            --casilla-zoom: 1;
+
+            --bg-hoja-img: none;
+            --bg-hoja-opacity: 0.3;
+            --bg-hoja-size: cover;
+            --bg-hoja-repeat: no-repeat;
+
+            --bg-tabla-img: none;
+            --bg-tabla-opacity: 0.3;
+            --bg-tabla-size: cover;
+            --bg-tabla-repeat: no-repeat;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; 
+            background: var(--bg-body); 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            display: flex; 
+            flex-direction: column;
+            color: var(--text-main); 
+            height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+            position: relative;
+        }
+
+        .top-header {
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFFFFF 100%);
+            border-bottom: 2px solid var(--border-color);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 30;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(255, 182, 193, 0.15);
+        }
+
+        .header-brand h1 {
+            font-size: 15px;
+            margin: 0;
+            font-weight: 800;
+            color: var(--accent-hover);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .contact-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .contact-pill a {
+            color: #128C7E;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--wa-bg);
+            padding: 2px 8px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .contact-pill a:hover {
+            background: #25D366;
+            color: #FFF;
+            transform: translateY(-1px);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cascada-toggle {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-cascada-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 105, 180, 0.35);
+        }
+
+        .btn-cascada-toggle .arrow-icon {
+            transition: transform 0.3s ease;
+            font-size: 10px;
+        }
+
+        .btn-cascada-toggle.open .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        .btn-rules-header {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-rules-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.45);
+        }
+
+        .btn-gen-header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-gen-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 105, 180, 0.45);
+        }
+
+        .btn-pdf-header {
+            background: linear-gradient(135deg, var(--purple-btn) 0%, var(--purple-hover) 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(147, 112, 219, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-pdf-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(147, 112, 219, 0.45);
+        }
+
+        .btn-print-header {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-print-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(23, 162, 184, 0.45);
+        }
+
+        .menu-backdrop {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            width: 100vw;
+            height: calc(100vh - 48px);
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            z-index: 24;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cascada-menu-wrapper {
+            position: absolute;
+            top: 48px;
+            left: 0;
+            right: 0;
+            background: var(--bg-panel);
+            border-bottom: 2.5px solid var(--border-color);
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.2);
+            z-index: 25;
+            max-height: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            overflow: hidden;
+            padding: 0 16px;
+        }
+
+        .cascada-menu-wrapper.open {
+            max-height: 85vh;
+            opacity: 1;
+            pointer-events: auto;
+            padding: 12px 16px 16px 16px;
+            overflow-y: auto;
+        }
+
+        .options-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-hover);
+            color: var(--accent-hover);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            border-color: var(--accent-hover);
+            box-shadow: 0 3px 10px rgba(255, 105, 180, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .coquet-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(255, 182, 193, 0.1);
+        }
+
+        .coquet-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.18);
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent-hover);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .form-row label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-main);
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+        }
+
+        .inputs-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .inputs-group span {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        select, input[type="number"], input[type="file"], input[type="color"], input[type="range"], input[type="text"] {
+            padding: 4px 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: var(--text-main);
+            outline: none;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        select { width: 155px; flex-shrink: 0; }
+        select:focus, input:focus { border-color: var(--accent-hover); box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.15); }
+        input[type="number"] { width: 55px; text-align: center; padding: 3px 2px; }
+        input[type="file"] { font-size: 10px; width: 100%; }
+        input[type="color"] { width: 30px; height: 24px; padding: 0; cursor: pointer; border: none; background: none; border-radius: 6px; }
+        input[type="range"] { height: 16px; cursor: pointer; width: 85px; flex-shrink: 0; }
+
+        .favoritas-section-title { font-size: 10px; font-weight: 800; color: var(--accent-hover); margin-top: 2px; }
+        .favoritas-visual-grid {
+            display: flex; gap: 6px; overflow-x: auto; padding: 4px; border: 1px dashed var(--border-color);
+            border-radius: 8px; background: #FFFFFF; max-height: 75px; align-items: center;
+        }
+
+        .thumb-picker-strip {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding: 4px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            max-width: 100%;
+            align-items: center;
+        }
+
+        .thumb-picker-item {
+            position: relative;
+            width: 32px;
+            height: 44px;
+            border-radius: 5px;
+            border: 1.5px solid #DDD;
+            cursor: pointer;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #FAF8F9;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .thumb-picker-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+        }
+
+        .thumb-picker-item.selected {
+            border-color: var(--accent-hover);
+            box-shadow: 0 0 6px rgba(255, 105, 180, 0.6);
+            transform: scale(1.08);
+            z-index: 2;
+        }
+
+        .thumb-picker-item .check-badge {
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            background: var(--accent-hover);
+            color: #FFF;
+            font-size: 8px;
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .fav-thumb-box {
+            position: relative; width: 38px; height: 52px; border-radius: 6px; border: 2px solid #E0E0E0;
+            cursor: pointer; overflow: hidden; flex-shrink: 0; transition: all 0.2s; background: #FAF8F9;
+        }
+        .fav-thumb-box img { width: 100%; height: 100%; object-fit: fill; }
+        .fav-thumb-box.selected { border-color: var(--accent-hover); box-shadow: 0 0 8px rgba(255, 105, 180, 0.5); transform: scale(1.05); }
+
+        .fav-badge {
+            position: absolute; top: 2px; right: 2px; background: var(--accent-hover); color: white;
+            font-size: 9px; font-weight: 800; border-radius: 50%; width: 16px; height: 16px;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tip-badge {
+            background: #FFF0F5; border: 1px dashed var(--accent); border-radius: 8px;
+            padding: 6px 8px; font-size: 10px; color: var(--text-main); display: flex; flex-direction: column; gap: 4px;
+        }
+
+        .btn-aplicar-tip {
+            background: var(--accent); color: white; border: none; padding: 5px 8px; border-radius: 6px;
+            font-size: 10px; font-weight: 800; cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .btn-aplicar-tip:hover { background: var(--accent-hover); transform: scale(1.02); }
+
+        .btn-action-auto {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white;
+            border: none; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+            transition: all 0.2s; text-align: center; width: 100%; box-shadow: var(--shadow-soft);
+        }
+        .btn-action-auto:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3); }
+
+        .btn-audit {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; border: none;
+            padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+            transition: all 0.2s; text-align: center; width: 100%; box-shadow: 0 4px 12px rgba(23, 162, 184, 0.25);
+        }
+        .btn-audit:hover { transform: scale(1.02); box-shadow: 0 6px 16px rgba(23, 162, 184, 0.35); }
+
+        .workspace {
+            flex-grow: 1; padding: 20px; overflow: auto; display: flex; flex-direction: column;
+            align-items: center; background: var(--bg-body); -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y; z-index: 10;
+        }
+
+        .hoja-wrapper {
+            transition: transform 0.15s ease-out; transform-origin: top center; display: flex;
+            flex-direction: column; align-items: center; gap: 20px;
+        }
+
+        .hoja {
+            background: white; box-shadow: 0 8px 25px rgba(255, 182, 193, 0.3); display: flex;
+            flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 10px;
+            box-sizing: border-box !important; flex-shrink: 0; border-radius: 4px; gap: 8px;
+            position: relative; overflow: hidden !important;
+        }
+
+        .hoja.rendering-pdf { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }
+
+        .hoja::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: var(--bg-hoja-img); background-size: var(--bg-hoja-size);
+            background-repeat: var(--bg-hoja-repeat); background-position: center;
+            opacity: var(--bg-hoja-opacity); z-index: 0; pointer-events: none;
+        }
+
+        .hoja-body-flex {
+            display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+            flex-grow: 1; height: 100%; position: relative; z-index: 1; overflow: hidden;
+        }
+
+        .banner-superior-header {
+            width: 100%; display: flex; align-items: center; justify-content: center; gap: 20px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF0F5 100%); border: 2.5px solid var(--accent-hover);
+            border-radius: 8px; padding: 6px 20px; box-sizing: border-box; flex-shrink: 0; min-height: 68px;
+            box-shadow: inset 0 0 12px rgba(255, 105, 180, 0.12); position: relative; z-index: 1;
+        }
+
+        .banner-superior-texto {
+            font-size: var(--banner-title-size); font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+            line-height: 1; text-align: center;
+        }
+
+        .font-fredoka { font-family: 'Fredoka', cursive, sans-serif; text-shadow: 1px 1px 0px #FFFFFF, 2px 2px 0px rgba(0, 0, 0, 0.15); }
+        .font-impact { font-family: 'Arial Black', Impact, sans-serif; text-shadow: 1px 1px 0px #FFFFFF, 2px 2px 4px rgba(0,0,0,0.25); }
+        .font-pacifico { font-family: 'Pacifico', cursive; text-transform: none; text-shadow: 1px 1px 0px #FFFFFF; }
+        .font-bungee { font-family: 'Bungee', cursive, sans-serif; text-shadow: 2px 2px 0px #000000; }
+
+        .banner-superior-cards { display: flex; align-items: center; padding: 4px 10px; }
+        .banner-superior-cards .barajita-coqueta {
+            height: var(--top-card-h); width: var(--top-card-w); object-fit: fill; border: 2.5px solid #FFFFFF; border-radius: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); background: #FFFFFF; transition: transform 0.2s ease;
+            margin-left: var(--top-card-margin); position: relative;
+        }
+        .banner-superior-cards .barajita-coqueta:first-child { margin-left: 0; }
+
+        .banner-columna {
+            height: auto; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; 
+            align-items: stretch;
+            flex-shrink: 0; 
+            background: var(--bg-banner-lateral); 
+            border: none; 
+            border-radius: 6px;
+            box-sizing: border-box; 
+            overflow: hidden; 
+            gap: 0px; 
+            padding: 0px; 
+            transition: all 0.2s ease;
+        }
+
+        .banner-bloque-seccion { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 0px; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .banner-box { 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+            flex: 1; 
+            background: transparent; 
+            border: none; 
+            border-radius: 0px; 
+            box-sizing: border-box; 
+            box-shadow: none; 
+        }
+
+        .banner-box img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: fill; 
+            pointer-events: none; 
+            transition: transform 0.15s ease; 
+        }
+
+        .banner-columna-circles {
+            height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; 
+            background: var(--bg-banner-lateral); border: none; border-radius: 8px;
+            box-sizing: border-box; padding: 12px 6px; flex-shrink: 0; box-shadow: none;
+            overflow: hidden; transition: all 0.2s ease;
+        }
+
+        .banner-circles-top-title { font-size: var(--banner-title-size); font-weight: 900; text-transform: uppercase; text-align: center; letter-spacing: 1px; line-height: 1.1; word-break: break-word; width: 100%; }
+        .banner-circles-container { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; width: 100%; flex-grow: 1; }
+
+        .circle-fav-item {
+            width: var(--circle-size); height: var(--circle-size); border-radius: 50%; border: 2.5px solid #FFFFFF;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25); overflow: hidden; background: #FFFFFF; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .circle-fav-item img { width: 100%; height: 100%; object-fit: fill; }
+
+        .banner-columna-centro-esquinas {
+            height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+            background: var(--bg-banner-lateral); border: none; border-radius: 8px;
+            box-sizing: border-box; padding: 12px 6px; flex-shrink: 0; box-shadow: none;
+            color: #111; transition: all 0.2s ease;
+        }
+
+        .section-label-ce { font-size: 13px; font-weight: 900; text-transform: capitalize; text-align: center; margin-bottom: 3px; }
+
+        .hexagon-fav-item {
+            width: var(--circle-size); height: var(--circle-size); border-radius: 50%; border: 2px solid #FFFFFF;
+            background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            flex-shrink: 0; overflow: hidden;
+        }
+        .hexagon-fav-item img { width: 100%; height: 100%; object-fit: fill; }
+
+        .banner-columna-frames {
+            height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+            background: var(--bg-banner-lateral); border: none; border-radius: 8px;
+            box-sizing: border-box; padding: 12px 6px; flex-shrink: 0; color: #FFFFFF; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            transition: all 0.2s ease;
+        }
+
+        .big-tablas-count { font-size: 32px; font-weight: 900; line-height: 0.9; text-align: center; }
+        .big-tablas-label { font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; text-align: center; margin-bottom: 4px; }
+
+        .card-frame-item {
+            width: calc(var(--circle-size) * 0.85); height: calc(var(--circle-size) * 1.2); border-radius: 6px;
+            border: 2px solid #FFFFFF; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); overflow: hidden; background: #000; flex-shrink: 0;
+        }
+        .card-frame-item img { width: 100%; height: 100%; object-fit: fill; }
+
+        .tablas-contenedor-grid { display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 100%; flex-grow: 1; overflow: hidden; position: relative; }
+
+        .bloque-tablas-inner-wrapper {
+            position: relative;
+            display: grid;
+            box-sizing: border-box;
+            width: max-content;
+            height: max-content;
+        }
+
+        .centro-compartido-overlay {
+            position: absolute;
+            z-index: 10;
+            border: 3.5px solid var(--color-borde-ext, #5C4033);
+            border-radius: 6px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            background: #FFFFFF;
+            pointer-events: none;
+            box-sizing: border-box;
+            padding: 0;
+            margin: 0;
+            transition: border 0.2s ease, border-radius 0.2s ease;
+        }
+        .centro-compartido-overlay img {
+            width: 100% !important;
+            height: 100% !important;
+            display: block !important;
+            object-fit: fill !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            transform: none !important;
+        }
+
+        .poster-banner-2x2 {
+            grid-column: 1 / span 2;
+            grid-row: 1 / span 2;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            border: 3.5px solid var(--color-borde-ext, #5C4033);
+            border-radius: 6px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden !important;
+            background: #FFFFFF;
+            box-sizing: border-box !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border 0.2s ease, border-radius 0.2s ease;
+            position: relative;
+        }
+
+        .poster-banner-2x2 img {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            display: block !important;
+            object-fit: cover !important;
+            object-position: center !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .poster-banner-1x1 {
+            grid-column: 1 / span 1;
+            grid-row: 1 / span 1;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            border: 3.5px solid var(--color-borde-ext, #5C4033);
+            border-radius: 6px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden !important;
+            background: #FFFFFF;
+            box-sizing: border-box !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border 0.2s ease, border-radius 0.2s ease;
+            position: relative;
+        }
+
+        .negocio-banner-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: 8px 4px;
+            box-sizing: border-box;
+            text-align: center;
+            overflow: hidden;
+            border-radius: inherit;
+        }
+
+        .abanico-cards-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .abanico-card-item {
+            border: 1.5px solid #FFFFFF;
+            border-radius: 4px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            background: #FFFFFF;
+            object-fit: fill;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .negocio-info-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            width: 100%;
+            z-index: 3;
+        }
+
+        .negocio-titulo {
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            word-break: break-word;
+        }
+
+        .negocio-sub {
+            font-size: 0.85em;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .negocio-wa-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--wa-bg);
+            color: #128C7E;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 800;
+            border: 1px solid #25D366;
+            margin-top: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            white-space: nowrap;
+        }
+
+        .tabla {
+            display: grid; gap: 0px; box-sizing: border-box; transition: all 0.15s; border-radius: 2px; position: relative; overflow: hidden;
+        }
+
+        .tabla::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: var(--bg-tabla-img); background-size: var(--bg-tabla-size); background-repeat: var(--bg-tabla-repeat);
+            background-position: center; opacity: var(--bg-tabla-opacity); z-index: 0; pointer-events: none;
+        }
+
+        .casilla { 
+            background: transparent; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+            position: relative; 
+            z-index: 1; 
+            border: var(--grosor-lineas-internas) solid var(--color-lineas-internas);
+        }
+        .casilla img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: fill; 
+            pointer-events: none; 
+            transform: scale(var(--casilla-zoom));
+            transition: transform 0.15s ease;
+        }
+        .casilla img.corte-oval { border-radius: 50%; border: 2px solid var(--accent-hover); padding: 1px; background: #FFFFFF; box-shadow: inset 0 0 4px rgba(0,0,0,0.15); }
+
+        .casilla-vacia {
+            background-color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+        }
+        .casilla-vacia .img-fondo-vacia {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            transform: scale(var(--casilla-zoom, 1));
+        }
+
+        .pattern-neon-grid {
+            background: #0d0221 !important;
+            background-image: 
+                linear-gradient(rgba(255, 0, 127, 0.6) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.6) 1px, transparent 1px) !important;
+            background-size: 14px 14px !important;
+            box-shadow: inset 0 0 10px rgba(255, 0, 127, 0.5) !important;
+        }
+        .pattern-neon-rosa {
+            background: #1a001a !important;
+            background-image: 
+                radial-gradient(#ff007f 20%, transparent 20%),
+                radial-gradient(#ff66cc 20%, transparent 20%) !important;
+            background-size: 16px 16px !important;
+            background-position: 0 0, 8px 8px !important;
+            box-shadow: inset 0 0 10px rgba(255, 105, 180, 0.6) !important;
+        }
+        .pattern-neon-azul {
+            background: #001021 !important;
+            background-image: repeating-linear-gradient(45deg, rgba(0, 243, 255, 0.3) 0px, rgba(0, 243, 255, 0.3) 2px, transparent 2px, transparent 8px) !important;
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.5) !important;
+        }
+        .pattern-neon-violeta {
+            background: #120024 !important;
+            background-image: radial-gradient(circle, #b19cd9 12%, transparent 13%), radial-gradient(circle, #ff00ff 12%, transparent 13%) !important;
+            background-size: 14px 14px !important;
+            background-position: 0 0, 7px 7px !important;
+            box-shadow: inset 0 0 10px rgba(177, 156, 217, 0.6) !important;
+        }
+        .pattern-neon-sunset {
+            background: linear-gradient(135deg, #ff007f 0%, #7928ca 50%, #4338ca 100%) !important;
+        }
+        .pattern-trama-carbon {
+            background: #181818 !important;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.15) 15%, transparent 16%),
+                radial-gradient(rgba(255, 255, 255, 0.08) 15%, transparent 16%) !important;
+            background-size: 8px 8px !important;
+            background-position: 0 0, 4px 4px !important;
+        }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.5); display: none; justify-content: center; align-items: center; z-index: 100; }
+        .modal-overlay.open { display: flex; }
+        .modal-content { background: white; border-radius: 12px; padding: 16px; width: 90%; max-width: 650px; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 12px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; }
+        .modal-header h3 { margin: 0; font-size: 14px; color: var(--accent-hover); }
+        .btn-close-modal { background: var(--accent); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-weight: 800; cursor: pointer; }
+
+        .audit-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        .audit-table th, .audit-table td { border: 1px solid var(--border-color); padding: 6px; text-align: center; }
+        .audit-table th { background: var(--bg-card); color: var(--accent-hover); }
+        .validador14-tabs { display:flex; gap:8px; flex-wrap:wrap; border-bottom:2px solid var(--border-color); padding-bottom:8px; }
+        .validador14-tab { border:1.5px solid var(--border-color); background:var(--bg-card); color:var(--text-main); border-radius:20px; padding:7px 13px; font-size:11px; font-weight:800; cursor:pointer; }
+        .validador14-tab.active { background:linear-gradient(135deg,#28a745,#218838); color:#fff; border-color:#218838; }
+        .validador14-perfect { background:#e8f8ed; border:2px solid #28a745; color:#176b2c; border-radius:10px; padding:12px; text-align:center; font-weight:900; letter-spacing:.5px; margin:2px 0 10px; }
+        .validador14-error { background:#fff0f0; border:2px solid #dc3545; color:#9b1c25; border-radius:10px; padding:10px; font-weight:800; margin:2px 0 10px; }
+        .validador14-scroll { max-height:55vh; overflow:auto; }
+
+        @page { margin: 0 !important; size: portrait; }
+        @media print {
+            html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; overflow: hidden !important; }
+            .top-header, .cascada-menu-wrapper, .menu-backdrop, .modal-overlay { display: none !important; }
+            .workspace { padding: 0 !important; margin: 0 !important; overflow: visible !important; background: white !important; display: block !important; width: 100% !important; height: 100% !important; }
+            .hoja-wrapper { transform: none !important; gap: 0 !important; display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; }
+            .hoja { box-shadow: none !important; margin: 0 auto !important; padding: 4px !important; border: none !important; box-sizing: border-box !important; width: 100vw !important; height: 99vh !important; max-width: 100vw !important; max-height: 99vh !important; page-break-before: avoid !important; page-break-after: always !important; break-after: page !important; page-break-inside: avoid !important; break-inside: avoid !important; overflow: hidden !important; }
+            .hoja:last-child { page-break-after: avoid !important; break-after: avoid !important; }
+        }
+
+        @media (max-width: 768px) {
+            .top-header { flex-wrap: wrap; padding: 6px 10px; }
+            .contact-pill { display: none; }
+            .tab-btn { font-size: 10px; padding: 5px 10px; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .cascada-menu-wrapper { top: 75px; }
+            .menu-backdrop { top: 75px; height: calc(100vh - 75px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER PRINCIPAL -->
+    <div class="top-header">
+        <div class="header-brand">
+            <h1>🎀 Lotería Coqueta ✨</h1>
+        </div>
+
+        <div class="contact-pill">
+            <span class="author-name">ALDO MISAEL SALAZAR MUÑOZ</span>
+            <a href="https://wa.me/528117989096" target="_blank" title="Enviar mensaje por WhatsApp">
+                📲 WhatsApp: 8117989096
+            </a>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-rules-header" onclick="abrirModalRevisionReglas()">📋 Revisar Reglas</button>
+            <button class="btn-gen-header" onclick="ejecutarGeneracionTablas()">🎲 Generar Nueva</button>
+            <button id="btnDescargarPng" onclick="descargarPNG()">🖼️ Descargar PNG</button>
+            <button class="btn-print-header" onclick="imprimirDirecto()">🖨️ Imprimir</button>
+            <button class="btn-pdf-header" id="btnDescargarPdf" onclick="descargarPDF()">📥 Descargar PDF</button>
+            <button class="btn-cascada-toggle" id="toggleMenuBtn" onclick="toggleCascadaMenu()">
+                ⚙️ Opciones
+                <span class="arrow-icon">▼</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="menu-backdrop" id="menuBackdrop" onclick="cerrarCascadaMenu()"></div>
+
+    <!-- MENÚ FLOTANTE TIPO OVERLAY -->
+    <div class="cascada-menu-wrapper" id="cascadaMenu">
+        
+        <div class="options-tabs-bar">
+            <button class="tab-btn active" id="tabBtn1" onclick="cambiarTabMenu('tab1')">⚡ 1. Mazo, Tablas y Papel</button>
+            <button class="tab-btn" id="tabBtn2" onclick="cambiarTabMenu('tab2')">🖼️ 2. Banners y Favoritas</button>
+            <button class="tab-btn" id="tabBtn3" onclick="cambiarTabMenu('tab3')">🎨 3. Medidas, Fondo y Zoom</button>
+        </div>
+
+        <!-- PESTAÑA 1 -->
+        <div class="tab-content active" id="tabContent1">
+            <div class="coquet-card">
+                <div class="card-title">🌸 1. Mazo de Fotos</div>
+                <div class="form-row">
+                    <input type="file" id="fileUpload" multiple accept="image/*" onchange="cargarImagenes(this)">
+                </div>
+                <span id="contadorFotos" style="font-size: 10px; color: var(--text-muted); font-weight: 700;">0 fotos cargadas</span>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">⚡ 2. Llenado y Dobles</div>
+                <div class="form-row">
+                    <label>Modo Lotería:</label>
+                    <select id="presetModo" onchange="cambiarModoPreset()">
+                        <option value="4x4_10" selected>4x4 | 10 Tablas (3 Barajas)</option>
+                        <option value="4x4_12">4x4 | 12 Tablas (4 Barajas)</option>
+                        <option value="4x4_20">4x4 | 20 Tablas (6 Barajas)</option>
+                        <optgroup label="❌ Tablas Cruzadas (8 casillas activas)">
+                            <option value="cruzada_8">❌ Cruzada | 8 Tablas (4x2)</option>
+                            <option value="cruzada_10">❌ Cruzada | 10 Tablas (5x2)</option>
+                            <option value="cruzada_12">❌ Cruzada | 12 Tablas (4x3)</option>
+                            <option value="cruzada_16">❌ Cruzada | 16 Tablas (4x4)</option>
+                            <option value="cruzada_20">❌ Cruzada | 20 Tablas (5x4)</option>
+                            <option value="cruzada_24">❌ Cruzada | 24 Tablas (6x4)</option>
+                            <option value="cruzada_30">❌ Cruzada | 30 Tablas (6x5)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- CONFIGURACIÓN DE TABLAS CRUZADAS -->
+                <div id="rowCruzadasConfig" style="display: none; flex-direction: column; gap: 6px; background: #FFF0F5; padding: 6px 8px; border-radius: 8px; border: 1.5px dashed var(--accent);">
+                    <div style="font-size: 10px; font-weight: 800; color: var(--accent-hover); border-bottom: 1px dashed var(--accent); padding-bottom: 2px;">
+                        ❌ Configuración de Cruzada (8 Casillas por Tabla)
+                    </div>
+                    <div class="form-row">
+                        <label>Estilo de Cruz:</label>
+                        <select id="patronCruzadaForma" onchange="ejecutarGeneracionTablas()">
+                            <option value="X" selected>Cruz Diagonal (X - 8 Cartas)</option>
+                            <option value="plus">Cruz Central (+ - 8 Cartas)</option>
+                            <option value="plus_center">Cruz Interna (+ - 8 Cartas)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Diseño Fondo Blancos:</label>
+                        <select id="tipoFondoCruzada" onchange="alCambiarFondoCruzada()">
+                            <option value="blanco" selected>⚪ Blanco / Transparente</option>
+                            <option value="imagen_custom">🖼️ Subir Imagen de Fondo Custom</option>
+                            <option value="pattern-neon-grid">⚡ Neón Grid Ciberpunk</option>
+                            <option value="pattern-neon-rosa">💖 Neón Rosa Malla</option>
+                            <option value="pattern-neon-azul">💙 Neón Azul Rayos</option>
+                            <option value="pattern-neon-violeta">💜 Neón Violeta Estrellas</option>
+                            <option value="pattern-neon-sunset">🌅 Neón Sunset Degradado</option>
+                            <option value="pattern-trama-carbon">🖤 Trama Carbón Tech</option>
+                        </select>
+                    </div>
+
+                    <div id="rowUploadFondoCruzadas" class="form-row" style="display: none;">
+                        <label>Imagen Fondo Blancos:</label>
+                        <input type="file" id="uploadFondoCruzadas" accept="image/*" onchange="cargarImagenFondoCruzadas(this)">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>Patrón de Doble:</label>
+                    <select id="tipoPatronDoble" onchange="ejecutarGeneracionTablas()">
+                        <option value="ninguno">Sin Dobles</option>
+                        <option value="5_6" selected>Doble Centro Horizontal (Pos. 5 y 6)</option>
+                        <option value="5_10">Doble Diagonal Centro (Pos. 5 y 10)</option>
+                        <option value="6_9">Doble Diagonal Cruzada (Pos. 6 y 9)</option>
+                        <option value="7_13">Doble Pos. 7 y 13 (5x5)</option>
+                        <option value="6_12">5x5 | Pos. 6 y 12 (Arriba-Centro a Centro)</option>
+                        <option value="6_18">5x5 | Pos. 6 y 18 (Diagonal Centro)</option>
+                        <option value="0_24">5x5 | Pos. 0 y 24 (Esquinas Opuestas)</option>
+                        <option value="0_15">4x4 | Pos. 0 y 15 (Esquinas Diagonal \)</option>
+                        <option value="3_12">4x4 | Pos. 3 y 12 (Esquinas Diagonal /)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Aplicar Doble en:</label>
+                    <select id="tablasDobleSelect" onchange="ejecutarGeneracionTablas()">
+                    </select>
+                </div>
+                <div class="form-row" style="margin-top: 4px;">
+                    <label><b>Total Tablas a crear:</b></label>
+                    <input type="number" id="cantidadTablasInput" value="10" min="1" max="1000" onchange="alCambiarCantidadTablasDirecta()">
+                </div>
+                <button class="btn-action-auto" onclick="ejecutarGeneracionTablas()">🎲 Generar Combinación Nueva</button>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">📄 3. Papel y Acomodo en Hoja</div>
+                <div class="form-row" style="background: #FFF0F5; padding: 4px 6px; border-radius: 6px; border: 1.5px dashed var(--accent);">
+                    <label style="color: var(--accent-hover); font-weight: 800;"><b>📄 Cantidad de Hojas:</b></label>
+                    <input type="number" id="cantidadHojasInput" value="1" min="1" max="100" style="width: 60px; font-weight: 800;" onchange="alCambiarCantidadHojas()">
+                </div>
+                <div class="form-row">
+                    <label>Papel:</label>
+                    <select id="tipoPapel" onchange="aplicarSugerenciaAuto()">
+                        <option value="carta">Carta (Máquina)</option>
+                        <option value="oficio">Oficio</option>
+                        <option value="tabloide" selected>Tabloide</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Orientación:</label>
+                    <select id="orientacion" onchange="aplicarSugerenciaAuto()">
+                        <option value="portrait">Vertical 📄</option>
+                        <option value="landscape" selected>Horizontal 📑</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Tablas / Hoja (Cols x Filas):</label>
+                    <div class="inputs-group">
+                        <input type="number" id="colsHoja" value="5" min="1" max="30" title="Cols de Tablas" onchange="alCambiarDimensionesHojaManual()">
+                        <span>x</span>
+                        <input type="number" id="rowsHoja" value="2" min="1" max="30" title="Filas de Tablas" onchange="alCambiarDimensionesHojaManual()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA 2 -->
+        <div class="tab-content" id="tabContent2">
+            <div class="coquet-card" style="border-color: var(--accent-hover); background: #fff0f7; grid-column: span 2;">
+                <div class="card-title">🖼️ 4. Estilo de Banner, Letras y Cartas Favoritas</div>
+                
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 230px; display: flex; flex-direction: column; gap: 6px;">
+                        <div class="form-row">
+                            <label><b>Habilitar Banners Laterales:</b></label>
+                            <input type="checkbox" id="activarBanner" checked onchange="toggleBannerOptions();" style="cursor: pointer; width: 16px; height: 16px;">
+                        </div>
+                        <div id="bannerControls" style="display: flex; flex-direction: column; gap: 6px;">
+                            
+                            <div class="form-row">
+                                <label>Ubicación Banner:</label>
+                                <select id="posicionBanner" onchange="actualizarUbicacionBanner()">
+                                    <option value="top">Superior (Encabezado "X PREFERIDAS")</option>
+                                    <option value="left" selected>Lateral Izquierda (Imagen Banner Subida)</option>
+                                    <option value="left_circles">Lateral Izquierda (Círculos Coquetos - Imagen 1)</option>
+                                    <option value="left_centro_esquinas">Lateral Izquierda (Centro y Esquinas - Imagen 4)</option>
+                                    <option value="left_card_frames">Lateral Izquierda (Tarjetas + Total Tablas - Imagen 3)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row" style="background: #fff; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border-color);">
+                                <label>Mostrar Borde en Banner:</label>
+                                <input type="checkbox" id="bordeBannerCheck" onchange="actualizarEstilosCoquetos()" style="cursor: pointer; width: 16px; height: 16px;">
+                            </div>
+
+                            <div id="wrapperBannersLateralesControls" style="display: flex; flex-direction: column; gap: 6px;">
+                                <div id="wrapperUnicoBannersControl" style="background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px;">
+                                    <div class="form-row">
+                                        <label style="color: var(--accent-hover);"><b>Imágenes en Columna:</b> Cantidad</label>
+                                        <select id="numBannersGeneral" onchange="actualizarInputsBannersGenerales()" style="width: 55px;">
+                                            <option value="1">1</option>
+                                            <option value="2" selected>2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                            <option value="6">6</option>
+                                            <option value="7">7</option>
+                                        </select>
+                                    </div>
+                                    <div id="containerBannersGeneralInputs" style="display: flex; flex-direction: column; gap: 6px;"></div>
+                                </div>
+                                <div class="form-row">
+                                    <label>Ancho Banner (<b id="valAnchoBanner">5 cm</b>):</label>
+                                    <input type="range" id="sliderAnchoBanner" min="2" max="12" step="0.5" value="5" oninput="actualizarSliderBanner(this.value)">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div style="flex: 1.5; min-width: 260px; display: flex; flex-direction: column; gap: 6px; border-left: 1px dashed var(--border-color); padding-left: 10px;">
+                        <div id="wrapperFavsBloque1">
+                            <span class="favoritas-section-title" id="titleFavsB1">⭐ Selecciona tus Cartas Favoritas / Preferidas:</span>
+                            <div class="favoritas-visual-grid" id="gridFavoritasVisualB1">
+                                <span style="font-size: 10px; color: var(--text-muted); padding: 6px;">Carga tus fotos primero ✨</span>
+                            </div>
+                        </div>
+                        <button class="btn-aplicar-tip" onclick="limpiarFavoritasSeleccionadas()" style="margin-top: 2px;">🧹 Limpiar Favoritas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑA 3 -->
+        <div class="tab-content" id="tabContent3">
+            <div class="coquet-card">
+                <div class="card-title">📐 5. Tamaño de Tablas</div>
+                <div class="form-row">
+                    <label>Medidas (Ancho x Alto cm):</label>
+                    <div class="inputs-group">
+                        <input type="number" id="anchoTabla" value="8.5" step="0.1" title="Ancho (cm)" onchange="actualizarDimensionesTablas()">
+                        <span>x</span>
+                        <input type="number" id="altoTabla" value="13.5" step="0.1" title="Alto (cm)" onchange="actualizarDimensionesTablas()">
+                    </div>
+                </div>
+                <div class="tip-badge">
+                    <span>💡 <b id="textoTipGrid">Acomodo (5 col x 2 fil):</b> <span id="textoTipMedida">8.5cm x 13.5cm c/u</span></span>
+                    <button class="btn-aplicar-tip" onclick="aplicarSugerenciaAuto()">✨ Aplicar Medida Sugerida</button>
+                </div>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">🎨 6. Estilos, Bordes y Fondos</div>
+                <div class="form-row">
+                    <label>Grosor Borde Ext. (<b id="valGrosor">3px</b>):</label>
+                    <input type="range" id="grosorBorde" min="1" max="10" value="3" oninput="actualizarEstilosCoquetos()">
+                </div>
+                <div class="form-row">
+                    <label>Esquinas Redondeadas (<b id="valRadioEsquinas">12px</b>):</label>
+                    <input type="range" id="radioBordeTabla" min="0" max="35" value="12" oninput="actualizarEstilosCoquetos()">
+                </div>
+                <div class="form-row">
+                    <label>Grosor Líneas Int. (<b id="valGrosorInt">1px</b>):</label>
+                    <input type="range" id="grosorBordeInt" min="0" max="5" value="1" oninput="actualizarEstilosCoquetos()">
+                </div>
+                <div class="form-row">
+                    <label>Separador Horiz. X (<b id="valGapX">2 mm</b>):</label>
+                    <input type="range" id="gapTablasX" min="0" max="30" value="2" oninput="actualizarSeparadores()">
+                </div>
+                <div class="form-row">
+                    <label>Separador Vert. Y (<b id="valGapY">2 mm</b>):</label>
+                    <input type="range" id="gapTablasY" min="0" max="30" value="2" oninput="actualizarSeparadores()">
+                </div>
+            </div>
+
+            <div class="coquet-card">
+                <div class="card-title">🔍 7. Vista, Zoom y Auditoría</div>
+                <div class="form-row">
+                    <label>Zoom Vista (<b id="valZoom">50%</b>):</label>
+                    <input type="range" id="zoomRange" min="20" max="100" value="50" oninput="aplicarZoom(this.value)">
+                </div>
+                <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+                    <button class="btn-rules-header" style="width:100%; justify-content:center; border-radius:8px; padding:8px;" onclick="abrirModalRevisionReglas()">📋 Abrir Panel de Revisión de Reglas</button>
+                    <button class="btn-audit" onclick="abrirModalAuditoria()">📊 Abrir Conteo de Repeticiones</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace" id="workspace">
+        <div class="hoja-wrapper" id="hojaWrapper"></div>
+    </div>
+
+    <!-- MODAL AUDITORÍA CONTEO DE CARTAS -->
+    <div class="modal-overlay" id="modalAuditoria">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔍 Conteo de Cartas en Tablas</h3>
+                <button class="btn-close-modal" onclick="cerrarModalAuditoria()">✕</button>
+            </div>
+            <div id="cuerpoAuditoria">
+                <p style="font-size: 11px; color: var(--text-muted);">Carga tus fotos y genera las tablas para ver la auditoría.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REVISIÓN DE REGLAS -->
+    <div class="modal-overlay" id="modalRevisionReglas">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📋 Panel de Revisión de Reglas en Tiempo Real</h3>
+                <button class="btn-close-modal" onclick="cerrarModalRevisionReglas()">✕</button>
+            </div>
+            <div id="cuerpoRevisionReglas">
+                <p style="font-size: 11px; color: var(--text-muted);">Carga tus fotos y genera las tablas para revisar el cumplimiento de las reglas.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let imagenesSubidas = [];
+        let estructurasTablas = []; 
+        let sugerenciaActual = { ancho: 6.2, alto: 9.8 };
+        let bannersPorHojaB1 = { 1: Array(7).fill(null) };
+        let escalaBannersPorHojaB1 = { 1: Array(7).fill(100) };
+        let listaFavoritasPorHojaB1 = { 1: [] };
+        let hojaActualSeleccionadaFav = 1;
+
+        const CONFIG_PRESETS = {
+            '4x4_10': { cols: 4, rows: 4, tablasPorBloque: 10, barajasPorBloque: 3, defaultColsHoja: 5, defaultRowsHoja: 2, defaultOrientacion: 'landscape' },
+            '4x4_12': { cols: 4, rows: 4, tablasPorBloque: 12, barajasPorBloque: 4, defaultColsHoja: 4, defaultRowsHoja: 3, defaultOrientacion: 'landscape' },
+            '4x4_20': { cols: 4, rows: 4, tablasPorBloque: 20, barajasPorBloque: 6, defaultColsHoja: 5, defaultRowsHoja: 4, defaultOrientacion: 'landscape' },
+            'cruzada_8': { cols: 4, rows: 4, tablasPorBloque: 8, barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 2, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_10': { cols: 4, rows: 4, tablasPorBloque: 10, barajasPorBloque: 2, defaultColsHoja: 5, defaultRowsHoja: 2, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_12': { cols: 4, rows: 4, tablasPorBloque: 12, barajasPorBloque: 2, defaultColsHoja: 4, defaultRowsHoja: 3, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_16': { cols: 4, rows: 4, tablasPorBloque: 16, barajasPorBloque: 3, defaultColsHoja: 4, defaultRowsHoja: 4, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_20': { cols: 4, rows: 4, tablasPorBloque: 20, barajasPorBloque: 3, defaultColsHoja: 5, defaultRowsHoja: 4, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_24': { cols: 4, rows: 4, tablasPorBloque: 24, barajasPorBloque: 4, defaultColsHoja: 6, defaultRowsHoja: 4, defaultOrientacion: 'landscape', cruzada: true },
+            'cruzada_30': { cols: 4, rows: 4, tablasPorBloque: 30, barajasPorBloque: 5, defaultColsHoja: 6, defaultRowsHoja: 5, defaultOrientacion: 'landscape', cruzada: true }
+        };
+
+        const MEDIDAS_PAPEL = {
+            carta: { w: 21.59, h: 27.94 },
+            oficio: { w: 21.59, h: 35.56 },
+            tabloide: { w: 27.94, h: 43.18 }
+        };
+
+        function esModoCruzada(modoKey) {
+            return !!(CONFIG_PRESETS[modoKey] && CONFIG_PRESETS[modoKey].cruzada);
+        }
+
+        function toggleCascadaMenu() {
+            const menu = document.getElementById('cascadaMenu');
+            const btn = document.getElementById('toggleMenuBtn');
+            const backdrop = document.getElementById('menuBackdrop');
+            menu.classList.toggle('open');
+            btn.classList.toggle('open');
+            backdrop.classList.toggle('open');
+        }
+
+        function cerrarCascadaMenu() {
+            document.getElementById('cascadaMenu').classList.remove('open');
+            document.getElementById('toggleMenuBtn').classList.remove('open');
+            document.getElementById('menuBackdrop').classList.remove('open');
+        }
+
+        function cambiarTabMenu(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabId === 'tab1') {
+                document.getElementById('tabBtn1').classList.add('active');
+                document.getElementById('tabContent1').classList.add('active');
+            } else if (tabId === 'tab2') {
+                document.getElementById('tabBtn2').classList.add('active');
+                document.getElementById('tabContent2').classList.add('active');
+            } else if (tabId === 'tab3') {
+                document.getElementById('tabBtn3').classList.add('active');
+                document.getElementById('tabContent3').classList.add('active');
+            }
+        }
+
+        function toggleBannerOptions() {
+            const activo = document.getElementById('activarBanner').checked;
+            document.getElementById('bannerControls').style.display = activo ? 'flex' : 'none';
+            aplicarSugerenciaAuto();
+        }
+
+        function actualizarUbicacionBanner() {
+            actualizarInputsBannersGenerales();
+            aplicarSugerenciaAuto();
+        }
+
+        function cargarImagenes(input) {
+            if (!input.files || input.files.length === 0) return;
+            imagenesSubidas = [];
+            Array.from(input.files).forEach((archivo) => {
+                let url = URL.createObjectURL(archivo);
+                imagenesSubidas.push(url);
+            });
+            document.getElementById('contadorFotos').innerText = `${imagenesSubidas.length} fotos cargadas`;
+            ejecutarGeneracionTablas();
+        }
+
+        function actualizarOpcionesTablasDoble(totalTablas) {
+            const select = document.getElementById('tablasDobleSelect');
+            if (!select) return;
+            select.innerHTML = '';
+
+            let optTodas = document.createElement('option');
+            optTodas.value = 'todas';
+            optTodas.innerText = `Todas (${totalTablas} Tablas)`;
+            select.appendChild(optTodas);
+
+            for (let i = 0; i < totalTablas; i++) {
+                let optInd = document.createElement('option');
+                optInd.value = `ind_${i}`;
+                optInd.innerText = `Solo Tabla ${i+1}`;
+                select.appendChild(optInd);
+            }
+        }
+
+        function obtenerPosicionesDoble(tipoPatron) {
+            if (tipoPatron === '5_10') return [5, 10]; 
+            if (tipoPatron === '6_9') return [6, 9];
+            if (tipoPatron === '0_15') return [0, 15];
+            if (tipoPatron === '3_12') return [3, 12];
+            return [5, 6];
+        }
+
+        function cambiarModoPreset() {
+            const modoKey = document.getElementById('presetModo').value;
+            const config = CONFIG_PRESETS[modoKey];
+            
+            const panelCruzada = document.getElementById('rowCruzadasConfig');
+            if (panelCruzada) panelCruzada.style.display = esModoCruzada(modoKey) ? 'flex' : 'none';
+
+            let totalTablas = config.tablasPorBloque;
+            actualizarOpcionesTablasDoble(totalTablas);
+
+            document.getElementById('cantidadTablasInput').value = totalTablas;
+            document.getElementById('colsHoja').value = config.defaultColsHoja;
+            document.getElementById('rowsHoja').value = config.defaultRowsHoja;
+            document.getElementById('tipoPapel').value = 'tabloide';
+            document.getElementById('orientacion').value = config.defaultOrientacion || 'landscape';
+
+            const chkBanner = document.getElementById('activarBanner');
+            const selPosBanner = document.getElementById('posicionBanner');
+            const selPatronDoble = document.getElementById('tipoPatronDoble');
+            const selTablasDoble = document.getElementById('tablasDobleSelect');
+
+            if (esModoCruzada(modoKey)) {
+                if (chkBanner) chkBanner.checked = false;
+                if (selPatronDoble) selPatronDoble.value = 'ninguno';
+            } else {
+                if (chkBanner) chkBanner.checked = true;
+                if (selPosBanner) selPosBanner.value = 'left';
+                if (selPatronDoble) selPatronDoble.value = '5_6';
+                if (selTablasDoble) selTablasDoble.value = 'todas';
+            }
+
+            actualizarUbicacionBanner();
+            toggleBannerOptions();
+            alCambiarCantidadTablasDirecta();
+        }
+
+        function alCambiarCantidadHojas() {
+            let numHojas = parseInt(document.getElementById('cantidadHojasInput').value) || 1;
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 5;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = colsHoja * rowsHoja;
+            document.getElementById('cantidadTablasInput').value = numHojas * tablasPorHoja;
+            ejecutarGeneracionTablas();
+        }
+
+        function alCambiarCantidadTablasDirecta() {
+            let totalTablas = parseInt(document.getElementById('cantidadTablasInput').value) || 10;
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 5;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let tablasPorHoja = colsHoja * rowsHoja;
+            let numHojas = Math.max(1, Math.ceil(totalTablas / tablasPorHoja));
+            document.getElementById('cantidadHojasInput').value = numHojas;
+            ejecutarGeneracionTablas();
+        }
+
+        function alCambiarDimensionesHojaManual() {
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 5;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            let numHojas = parseInt(document.getElementById('cantidadHojasInput').value) || 1;
+            let tablasPorHoja = colsHoja * rowsHoja;
+            document.getElementById('cantidadTablasInput').value = tablasPorHoja * numHojas;
+            actualizarAcomodoManual();
+        }
+
+        function actualizarInputsBannersGenerales() {
+            const count = parseInt(document.getElementById('numBannersGeneral').value) || 2;
+            const container = document.getElementById('containerBannersGeneralInputs');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let keyHoja = 1;
+            if (!bannersPorHojaB1[keyHoja]) bannersPorHojaB1[keyHoja] = Array(7).fill(null);
+            if (!escalaBannersPorHojaB1[keyHoja]) escalaBannersPorHojaB1[keyHoja] = Array(7).fill(100);
+
+            for (let i = 0; i < count; i++) {
+                let div = document.createElement('div');
+                div.style.cssText = 'display: flex; flex-direction: column; gap: 3px; background: #FAF8F9; padding: 5px; border-radius: 6px; border: 1px solid var(--border-color);';
+                let hasFile = bannersPorHojaB1[keyHoja][i] !== null;
+
+                div.innerHTML = `
+                    <div class="form-row" style="align-items: center;">
+                        <label style="font-size:9px;">Imagen Banner ${i+1}:</label>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            ${hasFile ? '<span style="font-size:9px; color:#28a745; font-weight:800;">✓ Subida</span>' : ''}
+                            <input type="file" accept="image/*" onchange="cargarBannerBloqueSlot(this, 1, ${i})" style="width:110px;">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+            actualizarAcomodoManual();
+        }
+
+        function cargarBannerBloqueSlot(input, numBloque, slotIndex) {
+            if (input.files && input.files[0]) {
+                let url = URL.createObjectURL(input.files[0]);
+                bannersPorHojaB1[1][slotIndex] = url;
+                actualizarInputsBannersGenerales();
+                actualizarAcomodoManual();
+            }
+        }
+
+        function ejecutarGeneracionTablas() {
+            let mazoActivo = imagenesSubidas;
+            let totalTablasRequeridas = parseInt(document.getElementById('cantidadTablasInput').value) || 10;
+            if (totalTablasRequeridas < 1) totalTablasRequeridas = 1;
+
+            const casillasPorTabla = 16;
+            estructurasTablas = [];
+
+            if (mazoActivo.length === 0) {
+                for (let i = 0; i < totalTablasRequeridas; i++) {
+                    estructurasTablas.push(new Array(casillasPorTabla).fill('EMPTY_SLOT'));
+                }
+                actualizarAcomodoManual();
+                return;
+            }
+
+            const tipoPatron = document.getElementById('tipoPatronDoble').value;
+            const posDoble = obtenerPosicionesDoble(tipoPatron);
+
+            for (let t = 0; t < totalTablasRequeridas; t++) {
+                let nuevaTabla = new Array(casillasPorTabla).fill(null);
+                let cartasEnTabla = new Set();
+
+                if (tipoPatron !== 'ninguno') {
+                    let p1 = posDoble[0];
+                    let p2 = posDoble[1];
+                    let cartaDoble = mazoActivo[t % mazoActivo.length];
+                    nuevaTabla[p1] = cartaDoble;
+                    nuevaTabla[p2] = cartaDoble;
+                    cartasEnTabla.add(cartaDoble);
+                }
+
+                for (let c = 0; c < casillasPorTabla; c++) {
+                    if (nuevaTabla[c] !== null) continue;
+                    let disponible = mazoActivo.find(img => !cartasEnTabla.has(img));
+                    let elegida = disponible || mazoActivo[c % mazoActivo.length];
+                    nuevaTabla[c] = elegida;
+                    cartasEnTabla.add(elegida);
+                }
+                estructurasTablas.push(nuevaTabla);
+            }
+            actualizarAcomodoManual();
+        }
+
+        function aplicarZoom(val) {
+            document.getElementById('valZoom').innerText = val + '%';
+            const wrapper = document.getElementById('hojaWrapper');
+            if (wrapper) wrapper.style.transform = `scale(${val / 100})`;
+        }
+
+        function actualizarSeparadores() {
+            const gapX = document.getElementById('gapTablasX').value;
+            const gapY = document.getElementById('gapTablasY').value;
+            if (document.getElementById('valGapX')) document.getElementById('valGapX').innerText = gapX + ' mm';
+            if (document.getElementById('valGapY')) document.getElementById('valGapY').innerText = gapY + ' mm';
+            actualizarAcomodoManual();
+        }
+
+        function actualizarDimensionesTablas() {
+            actualizarAcomodoManual();
+        }
+
+        function calcularSugerenciaMedida(colsGrid, rowsGrid, anchoHoja, altoHoja, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm) {
+            let margenSeguridadCm = 1.5;
+            let availW = anchoHoja - margenSeguridadCm;
+            let availH = altoHoja - margenSeguridadCm;
+            let gapX_cm = gapX_mm / 10;
+            let gapY_cm = gapY_mm / 10;
+
+            if (conBanner && posicionBanner !== 'top') {
+                availW -= (anchoBannerCm + gapX_cm);
+            }
+
+            let sugW = Math.floor(((availW - (colsGrid - 1) * gapX_cm) / colsGrid) * 10) / 10;
+            let sugH = Math.floor(((availH - (rowsGrid - 1) * gapY_cm) / rowsGrid) * 10) / 10;
+
+            return { colsGrid: colsGrid, rowsGrid: rowsGrid, ancho: Math.max(sugW, 3), alto: Math.max(sugH, 3) };
+        }
+
+        function aplicarSugerenciaAuto() {
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 5;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            
+            const gapX_mm = parseFloat(document.getElementById('gapTablasX').value) || 2;
+            const gapY_mm = parseFloat(document.getElementById('gapTablasY').value) || 2;
+            
+            const conBanner = document.getElementById('activarBanner').checked;
+            const posicionBanner = document.getElementById('posicionBanner').value;
+            const anchoBannerCm = parseFloat(document.getElementById('sliderAnchoBanner').value) || 5.0;
+
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            let sug = calcularSugerenciaMedida(colsHoja, rowsHoja, finalW, finalH, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm);
+            
+            document.getElementById('anchoTabla').value = sug.ancho;
+            document.getElementById('altoTabla').value = sug.alto;
+
+            actualizarAcomodoManual();
+        }
+
+        function actualizarSliderBanner(val) {
+            document.getElementById('valAnchoBanner').innerText = val + ' cm';
+            aplicarSugerenciaAuto();
+        }
+
+        function actualizarAcomodoManual() {
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 5;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            let gapX_mm = parseFloat(document.getElementById('gapTablasX').value) || 2;
+            let gapY_mm = parseFloat(document.getElementById('gapTablasY').value) || 2;
+
+            const conBanner = document.getElementById('activarBanner').checked;
+            const posicionBanner = document.getElementById('posicionBanner').value;
+            const anchoBannerCm = parseFloat(document.getElementById('sliderAnchoBanner').value) || 5.0;
+
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            let sug = calcularSugerenciaMedida(colsHoja, rowsHoja, finalW, finalH, gapX_mm, gapY_mm, conBanner, posicionBanner, anchoBannerCm);
+            sugerenciaActual = sug;
+
+            document.getElementById('textoTipGrid').innerText = `Acomodo (${colsHoja} col x ${rowsHoja} fil):`;
+            document.getElementById('textoTipMedida').innerText = `${sug.ancho}cm x ${sug.alto}cm c/u`;
+
+            renderizarContenido();
+        }
+
+        function renderizarContenido() {
+            const wrapper = document.getElementById('hojaWrapper');
+            wrapper.innerHTML = '';
+
+            const colsGrid = 4;
+            const rowsGrid = 4;
+
+            const tipoPapel = document.getElementById('tipoPapel').value;
+            const orientacion = document.getElementById('orientacion').value;
+            const colsHoja = parseInt(document.getElementById('colsHoja').value) || 5;
+            const rowsHoja = parseInt(document.getElementById('rowsHoja').value) || 2;
+            const conBanner = document.getElementById('activarBanner').checked;
+            const posicionBanner = document.getElementById('posicionBanner').value;
+
+            const anchoBannerCm = parseFloat(document.getElementById('sliderAnchoBanner').value) || 5.0;
+
+            let baseW = MEDIDAS_PAPEL[tipoPapel].w;
+            let baseH = MEDIDAS_PAPEL[tipoPapel].h;
+            let finalW = orientacion === 'portrait' ? baseW : baseH;
+            let finalH = orientacion === 'portrait' ? baseH : baseW;
+
+            let tablasPorHoja = colsHoja * rowsHoja;
+            let totalHojas = Math.max(1, Math.ceil(estructurasTablas.length / tablasPorHoja));
+            let tablaIndex = 0;
+
+            const gapX_mm = parseFloat(document.getElementById('gapTablasX').value) || 2;
+            const gapY_mm = parseFloat(document.getElementById('gapTablasY').value) || 2;
+
+            for (let h = 0; h < totalHojas; h++) {
+                let keyHojaBan = 1;
+                let bList1 = bannersPorHojaB1[keyHojaBan] || Array(7).fill(null);
+
+                const hoja = document.createElement('div');
+                hoja.className = 'hoja hoja-exportar';
+                hoja.style.width = finalW + 'cm';
+                hoja.style.height = (finalH - 0.5) + 'cm';
+
+                const hojaBody = document.createElement('div');
+                hojaBody.className = 'hoja-body-flex';
+                hojaBody.style.gap = gapX_mm + 'mm';
+
+                if (conBanner && posicionBanner !== 'top') {
+                    const bannerColumna = document.createElement('div');
+                    bannerColumna.className = 'banner-columna';
+                    bannerColumna.style.width = anchoBannerCm + 'cm';
+
+                    const altoTablaCm = parseFloat(document.getElementById('altoTabla').value) || 9.8;
+                    let altoTotalTablasCm = (rowsHoja * altoTablaCm) + ((rowsHoja - 1) * (gapY_mm / 10));
+
+                    bannerColumna.style.height = altoTotalTablasCm + 'cm';
+                    const countGen = parseInt(document.getElementById('numBannersGeneral').value) || 2;
+                    let seccionGen = document.createElement('div');
+                    seccionGen.className = 'banner-bloque-seccion';
+                    seccionGen.style.height = altoTotalTablasCm + 'cm';
+
+                    for (let i = 0; i < countGen; i++) {
+                        let box = document.createElement('div');
+                        box.className = 'banner-box';
+                        let bUrl = bList1[i];
+                        box.innerHTML = bUrl ? `<img src="${bUrl}">` : `<div style="border: 2px dashed var(--accent); width: 90%; height: 90%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--accent-hover); font-weight: 800; border-radius: 8px; text-align: center;">📷 Imagen Banner ${i+1}<br>(Esperando foto)</div>`;
+                        seccionGen.appendChild(box);
+                    }
+                    bannerColumna.appendChild(seccionGen);
+                    hojaBody.appendChild(bannerColumna);
+                }
+
+                const contenedorGrids = document.createElement('div');
+                contenedorGrids.className = 'tablas-contenedor-grid';
+
+                const anchoVal = document.getElementById('anchoTabla').value + 'cm';
+                const altoVal = document.getElementById('altoTabla').value + 'cm';
+
+                const bloqueWrapper = document.createElement('div');
+                bloqueWrapper.className = 'bloque-tablas-inner-wrapper';
+                bloqueWrapper.style.gridTemplateColumns = `repeat(${colsHoja}, ${anchoVal})`;
+                bloqueWrapper.style.gridTemplateRows = `repeat(${rowsHoja}, ${altoVal})`;
+                bloqueWrapper.style.columnGap = gapX_mm + 'mm';
+                bloqueWrapper.style.rowGap = gapY_mm + 'mm';
+
+                for (let t = 0; t < tablasPorHoja && tablaIndex < estructurasTablas.length; t++) {
+                    const datosTabla = estructurasTablas[tablaIndex];
+                    const tabla = document.createElement('div');
+                    tabla.className = 'tabla';
+                    tabla.setAttribute('data-tabla-index', tablaIndex + 1);
+                    tabla.style.gridTemplateColumns = `repeat(${colsGrid}, 1fr)`;
+                    tabla.style.gridTemplateRows = `repeat(${rowsGrid}, 1fr)`;
+                    tabla.style.width = anchoVal;
+                    tabla.style.height = altoVal;
+
+                    datosTabla.forEach((imgUrl, j) => {
+                        const casilla = document.createElement('div');
+                        casilla.className = 'casilla';
+                        casilla.setAttribute('data-casilla-index', j);
+                        if (imgUrl === 'EMPTY_SLOT') {
+                            casilla.classList.add('casilla-vacia');
+                        } else {
+                            casilla.innerHTML = `<img src="${imgUrl}">`;
+                        }
+                        tabla.appendChild(casilla);
+                    });
+
+                    bloqueWrapper.appendChild(tabla);
+                    tablaIndex++;
+                }
+
+                contenedorGrids.appendChild(bloqueWrapper);
+                hojaBody.appendChild(contenedorGrids);
+                hoja.appendChild(hojaBody);
+                wrapper.appendChild(hoja);
+            }
+
+            actualizarEstilosCoquetos();
+            aplicarZoom(document.getElementById('zoomRange').value);
+        }
+
+        function actualizarEstilosCoquetos() {
+            const grosorPx = document.getElementById('grosorBorde').value + 'px';
+            const grosorIntPx = (document.getElementById('grosorBordeInt') ? document.getElementById('grosorBordeInt').value : 1) + 'px';
+            const radioEsquinasPx = (document.getElementById('radioBordeTabla') ? document.getElementById('radioBordeTabla').value : 12) + 'px';
+
+            document.querySelectorAll('.tabla').forEach(tabla => {
+                tabla.style.border = `${grosorPx} solid var(--color-borde-ext)`;
+                tabla.style.borderRadius = radioEsquinasPx;
+            });
+        }
+
+        function imprimirDirecto() {
+            cerrarCascadaMenu();
+            window.print();
+        }
+
+        async function descargarPNG() {
+            cerrarCascadaMenu();
+            const DOMHojas = document.querySelectorAll('.hoja-exportar');
+            if (!DOMHojas || DOMHojas.length === 0) return;
+
+            for (let i = 0; i < DOMHojas.length; i++) {
+                const canvas = await html2canvas(DOMHojas[i], { scale: 2 });
+                const enlace = document.createElement('a');
+                enlace.download = `Loteria_Coqueta_Hoja_${i + 1}.png`;
+                enlace.href = canvas.toDataURL('image/png');
+                enlace.click();
+            }
+        }
+
+        async function descargarPDF() {
+            cerrarCascadaMenu();
+            const DOMHojas = document.querySelectorAll('.hoja-exportar');
+            if (!DOMHojas || DOMHojas.length === 0) return;
+
+            const jsPDFLib = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
+            const pdf = new jsPDFLib({ unit: 'cm', format: [43.18, 27.94], orientation: 'landscape' });
+
+            for (let i = 0; i < DOMHojas.length; i++) {
+                const canvas = await html2canvas(DOMHojas[i], { scale: 2 });
+                if (i > 0) pdf.addPage([43.18, 27.94], 'landscape');
+                pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 43.18, 27.94);
+            }
+            pdf.save('Loteria_Coqueta.pdf');
+        }
+
+        function abrirModalRevisionReglas() {
+            document.getElementById('modalRevisionReglas').classList.add('open');
+        }
+        function cerrarModalRevisionReglas() {
+            document.getElementById('modalRevisionReglas').classList.remove('open');
+        }
+        function abrirModalAuditoria() {
+            document.getElementById('modalAuditoria').classList.add('open');
+        }
+        function cerrarModalAuditoria() {
+            document.getElementById('modalAuditoria').classList.remove('open');
+        }
+
+        window.onload = () => {
+            cambiarModoPreset();
+        }; 
+    </script>
+</body>
+</html>
