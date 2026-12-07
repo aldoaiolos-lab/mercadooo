@@ -112,18 +112,25 @@
             font-weight: bold;
             color: #ff526c;
             font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .input-hojas-box input {
-            width: 55px;
+        .input-hojas-box input, .input-hojas-box select {
             border: 1px solid #ffccd5;
             border-radius: 12px;
             padding: 4px 8px;
-            text-align: center;
             font-weight: bold;
             outline: none;
             color: #d6334d;
             background: #fff;
+            cursor: pointer;
+        }
+
+        .input-hojas-box input {
+            width: 55px;
+            text-align: center;
         }
 
         .btn-tool {
@@ -207,9 +214,6 @@
             background: #ffffff;
             padding: 2mm !important;
             display: grid !important;
-            grid-template-columns: repeat(2, 204mm) !important;
-            grid-template-rows: repeat(2, 130mm) !important;
-            gap: 2mm 3mm !important;
             justify-content: center !important;
             align-content: center !important;
             box-shadow: 0 10px 25px rgba(0,0,0,0.15);
@@ -219,6 +223,20 @@
             overflow: hidden !important;
             flex-shrink: 0;
             break-after: page;
+        }
+
+        /* GRID PARA 4 TABLAS (2x2) */
+        .pagina-pdf.grid-4 {
+            grid-template-columns: repeat(2, 204mm) !important;
+            grid-template-rows: repeat(2, 130mm) !important;
+            gap: 2mm 3mm !important;
+        }
+
+        /* GRID PARA 6 TABLAS (3x2) */
+        .pagina-pdf.grid-6 {
+            grid-template-columns: repeat(3, 136mm) !important;
+            grid-template-rows: repeat(2, 130mm) !important;
+            gap: 2mm 2mm !important;
         }
 
         /* TABLERO INDIVIDUAL */
@@ -233,6 +251,11 @@
             box-sizing: border-box;
             overflow: hidden;
             position: relative;
+        }
+
+        .pagina-pdf.grid-6 .bloque-tablero {
+            width: 136mm !important;
+            height: 130mm !important;
         }
 
         .seccion-filas-1-a-4 {
@@ -291,6 +314,13 @@
             z-index: 10;
         }
 
+        /* Ajuste proporcional rombo central maestro para 6 tablas */
+        .pagina-pdf.grid-6 .rombo-central-maestro {
+            width: 18mm !important;
+            height: 18mm !important;
+            gap: 1mm !important;
+        }
+
         .sub-rombo {
             background: #fff;
             overflow: hidden;
@@ -312,6 +342,13 @@
         .cruce-4 { top: calc(87% - 24mm); left: calc(22.33% - 24mm); }
         .cruce-5 { top: calc(87% - 24mm); left: calc(55.66% - 24mm); }
         .cruce-6 { top: calc(87% - 24mm); left: calc(89.33% - 24mm); }
+
+        .pagina-pdf.grid-6 .cruce-1 { top: calc(37% - 18mm) !important; left: calc(22.33% - 18mm) !important; }
+        .pagina-pdf.grid-6 .cruce-2 { top: calc(37% - 18mm) !important; left: calc(55.66% - 18mm) !important; }
+        .pagina-pdf.grid-6 .cruce-3 { top: calc(37% - 18mm) !important; left: calc(89.33% - 18mm) !important; }
+        .pagina-pdf.grid-6 .cruce-4 { top: calc(87% - 18mm) !important; left: calc(22.33% - 18mm) !important; }
+        .pagina-pdf.grid-6 .cruce-5 { top: calc(87% - 18mm) !important; left: calc(55.66% - 18mm) !important; }
+        .pagina-pdf.grid-6 .cruce-6 { top: calc(87% - 18mm) !important; left: calc(89.33% - 18mm) !important; }
 
         .celda-fila-5 {
             border-right: 2px solid var(--color-borde-tablero);
@@ -345,7 +382,7 @@
             object-fit: fill;
         }
 
-        /* AJUSTES PARA EVITAR HOJAS BLANCAS EXTRA AL IMPRIMIR */
+        /* AJUSTES PARA IMPRESIÓN */
         @page {
             size: tabloid landscape;
             margin: 0;
@@ -381,7 +418,6 @@
                 break-after: page !important;
                 break-inside: avoid !important;
             }
-            /* Evita el salto de página sobrante en la última hoja */
             .pagina-pdf:last-child {
                 break-after: auto !important;
             }
@@ -418,6 +454,14 @@
         </div>
 
         <div class="input-hojas-box">
+            📊 Tablas/Hoja:
+            <select id="tablas-por-hoja" onchange="renderizarTableros()">
+                <option value="4" selected>4 Tablas (2x2)</option>
+                <option value="6">6 Tablas (3x2)</option>
+            </select>
+        </div>
+
+        <div class="input-hojas-box">
             📄 Hojas PDF: <input type="number" id="num-hojas" value="10" min="1" max="50" onchange="renderizarTableros()">
         </div>
 
@@ -429,7 +473,7 @@
         <div class="welcome-card" id="welcome-card">
             <div style="font-size: 52px; margin-bottom: 15px;">🎀 🐓</div>
             <h1 class="welcome-title">¡Bienvenido a Lotería Pocitos!</h1>
-            <p style="color: #666; font-size: 14px; margin-bottom: 25px; line-height: 1.5;">Personaliza los colores arriba, carga tus 54 imágenes y presiona imprimir para generar tus hojas Tabloide directamente.</p>
+            <p style="color: #666; font-size: 14px; margin-bottom: 25px; line-height: 1.5;">Personaliza los colores arriba, selecciona la cantidad de tablas por hoja, carga tus 54 imágenes e imprime directamente.</p>
             <button class="btn-cargar-main" onclick="document.getElementById('input-imagenes').click()">📂 Cargar mis 54 Imágenes</button>
         </div>
 
@@ -599,11 +643,14 @@
             contenedor.innerHTML = '';
 
             let totalTabloides = parseInt(document.getElementById('num-hojas').value) || 1;
+            let tablasPorHoja = parseInt(document.getElementById('tablas-por-hoja').value) || 4;
+            let claseGrid = tablasPorHoja === 6 ? 'grid-6' : 'grid-4';
+
             let htmlCompleto = '';
 
             for (let h = 0; h < totalTabloides; h++) {
-                htmlCompleto += `<div class="pagina-pdf">`;
-                for (let b = 0; b < 4; b++) {
+                htmlCompleto += `<div class="pagina-pdf ${claseGrid}">`;
+                for (let b = 0; b < tablasPorHoja; b++) {
                     let barajaMezclada = crearBarajaMezclada();
                     htmlCompleto += construirBloqueTablero(barajaMezclada);
                 }
